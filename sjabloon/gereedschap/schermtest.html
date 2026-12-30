@@ -2,12 +2,13 @@
 /* Klikt de hele app door, breed en smal, en stuurt de uitslag naar schermtest.py. */
 const fouten = []; let n = 0;
 const goed = (ok, t) => { n++; if (!ok && fouten.length < 60) fouten.push(t); };
+let klok = performance.now(); const tijden = {}; const deel = k => { tijden[k] = (tijden[k] || 0) + Math.round(performance.now() - klok); klok = performance.now(); };
 const wacht = ms => new Promise(r => setTimeout(r, ms));
 async function breedte(w, hoog) {
   const f = document.createElement('iframe'); f.style.cssText = `width:${w}px;height:${hoog}px;border:0`; document.body.replaceChildren(f);
   await new Promise(r => { f.onload = r; f.src = 'index.html'; });
   const W = f.contentWindow, D = f.contentDocument; if (!W.G) { goed(false, 'gegevens.js laadt niet'); return; }
-  W.addEventListener('error', e => goed(false, w + ': programmafout ' + e.message));
+  const ce = W.console.error; W.console.error = (...a) => { goed(false, w + ': melding in de console ' + a.join(' ')); ce(...a); }; W.addEventListener('unhandledrejection', e => goed(false, w + ': programmafout ' + e.reason)); W.addEventListener('error', e => goed(false, w + ': programmafout ' + e.message));
   const G = W.G, dood = Object.keys(G.personen);
   async function kijk(hash, beeld) {
     W.location.hash = hash; for (let i = 0; i < 40 && W.decodeURIComponent(W.location.hash) !== hash; i++) await wacht(2);
@@ -15,27 +16,69 @@ async function breedte(w, hoog) {
     goed(!/undefined|NaN|\[object|\bnull\b/.test(t), plek + ': vreemde tekst');
     goed(D.querySelector('main').children.length > 0, plek + ': leeg scherm');
     goed(D.documentElement.scrollWidth <= w + 1, plek + ': loopt uit beeld');
+    for (const q of D.querySelectorAll('#balk, #takken, nav, .zoek')) if (q.offsetParent !== null || q.getClientRects().length) { const r = q.getBoundingClientRect(); goed(r.left >= -1 && r.right <= w + 1, plek + ': balk valt buiten beeld: ' + (q.id || q.className || 'menu')); }
     for (const a of D.querySelectorAll('[data-p]')) goed(G.personen[a.dataset.p], plek + ': link naar niemand');
     if (beeld) for (const m of D.querySelectorAll('img')) { for (let i = 0; i < 200 && !m.complete; i++) await wacht(10); goed(m.naturalWidth > 0, plek + ': plaatje laadt niet ' + m.src); }
   }
-  for (const v of ['#waaier', '#tijdlijn', '#kaart', '#akten', '#verhaal']) await kijk(v, true);
-  await kijk('#waaier'); goed(D.querySelectorAll('.waaier path').length === Object.keys(G.plekken).length - 1, w + ': de waaier mist mensen');
-  for (const i of dood) {
-    await kijk('#boom/' + i + '!' + i, true); const p = G.personen[i], pan = D.querySelector('#paneel');
-    goed(pan.innerText.includes(p.naam), i + ': naam niet in beeld');
-    if (p.leeft) goed(!/Geboren|Overleden|Akten|Werk/.test(pan.innerText), i + ': te veel over iemand die leeft');
-    for (const l of D.querySelectorAll('.boom path')) {   // elke lijn hoort van het goede kind naar de goede ouder te lopen
+  function lijnen(i) {   // elke lijn hoort van het goede kind naar de goede ouder te lopen
+    for (const l of D.querySelectorAll('.boom path')) {
       const van = D.querySelector(`.vak[data-p="${l.dataset.van}"]`); goed(!!van, i + ': lijn zonder kind'); if (!l.dataset.naar) continue;
       goed(Object.values(G.personen[l.dataset.van].ouders).some(o => o.id === l.dataset.naar), i + ': lijn naar een verkeerde ouder');
       const e = l.getPointAtLength(l.getTotalLength()), b = l.getPointAtLength(0), raak = (q, h, y) => [...D.querySelectorAll(`.vak[data-p="${q}"]`)].some(v => Math.abs(v.offsetLeft + v.offsetWidth / 2 - y.x) < 3 && Math.abs(v.offsetTop + h * v.offsetHeight - y.y) < 3);
       goed(raak(l.dataset.naar, 1, e) && raak(l.dataset.van, 0, b), i + ': lijn raakt het vak niet');
     }
   }
-  for (const i of Object.keys(G.akten)) await kijk('#akten!' + i, true);
-  for (const v of G.verhaal) await kijk('#verhaal/' + v.id, true);
+  for (const v of ['#waaier', '#tijdlijn', '#kaart', '#akten', '#verhaal']) await kijk(v, true);
+  await kijk('#waaier'); goed(D.querySelectorAll('.waaier path').length === Object.keys(G.plekken).length - 1, w + ': de waaier mist mensen');
+  deel('schermen');
+  for (const i of dood) {
+    await kijk('#boom/' + i + '!' + i, true); const p = G.personen[i], pan = D.querySelector('#paneel');
+    goed(pan.innerText.includes(p.naam), i + ': naam niet in beeld');
+    if (p.leeft) goed(!/Geboren|Overleden|Akten|Werk/.test(pan.innerText), i + ': te veel over iemand die leeft');
+    lijnen(i);
+  }
+  deel('personen');
+  // elke akte: elke regel met een plek moet de scan daarheen brengen
+  for (const i of Object.keys(G.akten)) {
+    await kijk('#akten!' + i, true); const a = G.akten[i], r = [...D.querySelectorAll('button.regel')]; goed(r.length === (a.scans ? (a.plekken || []).length : 0), i + ': niet elke regel is aan te klikken');
+    if (!r.length) continue; await wacht(40);
+    for (const b of r) {
+      b.click(); await wacht(20); const q = a.plekken.find(x => x.regel === +b.dataset.regel), m = D.querySelector('.merk'); for (let n = 0; n < 60 && m.hidden; n++) await wacht(5);
+      D.querySelector('.vel').style.transition = 'none'; const d = D.querySelector('.kijk').getBoundingClientRect(), k = m.getBoundingClientRect(), v = D.querySelector('.vel').getBoundingClientRect();
+      goed(!m.hidden && k.top >= d.top - 2 && k.bottom <= d.bottom + 2, i + ' regel ' + q.regel + ': de plek komt niet in beeld'); goed(Math.abs(k.left + k.width / 2 - d.left - d.width / 2) < 4 && Math.abs(k.top + k.height / 2 - d.top - d.height / 2) < 4, i + ' regel ' + q.regel + ': de scan springt niet naar de plek'); goed(Math.abs((k.top - v.top) / v.height * 100 - q.y) < 1, i + ' regel ' + q.regel + ': verkeerde plek');
+    }
+  }
+  // het verhaal, met de stamboom ernaast
+  await kijk('#verhaal');
+  if (G.verhaal.length) {
+    D.querySelector('#knopnaast').click();
+    for (const v of G.verhaal) { await kijk('#verhaal/' + v.id, true); await wacht(60); goed(D.querySelector('#naast .vak'), v.id + ': geen stamboom ernaast'); lijnen(v.id); }
+    D.querySelector('#knopnaast').click();
+  }
+  // tellingen op het scherm
+  await kijk('#waaier!over'); const cijfers = [...D.querySelectorAll('#paneel [data-tel]')].map(x => +x.textContent), echt = [new Set(Object.values(G.plekken)).size, Object.keys(G.akten).length, new Set([...Object.values(G.personen).filter(p => !p.leeft).flatMap(p => [p.geboren.plaats, p.overleden.plaats]), ...Object.values(G.akten).map(a => a.plaats)].filter(Boolean)).size, G.verhaal.length];
+  goed(cijfers.join() === echt.join(), `tellingen kloppen niet: ${cijfers} in plaats van ${echt}`);
+  // akten: lijst en filters
+  await kijk('#akten'); const kies = async (k, w) => { const e = D.querySelector(`[data-keus=${k}]`); if (!e) return; e.value = w; e.dispatchEvent(new W.Event('change')); await wacht(5); };
+  for (const soort of new Set(Object.values(G.akten).map(a => a.soort))) { await kies('soort', soort); if (D.querySelector('[data-keus=soort]')) goed(+D.querySelector('.telling [data-tel]').textContent === Object.values(G.akten).filter(a => a.soort === soort).length && D.querySelectorAll('.galerij a').length === +D.querySelector('.telling [data-tel]').textContent, 'filter ' + soort + ' telt verkeerd'); }
+  await kies('soort', '');
+  deel('akten en verhaal');
+  // elke knop op elk scherm een keer indrukken; print slaan we over
+  W.print = () => {};
+  for (const v of ['#waaier', '#boom', '#tijdlijn', '#kaart', '#akten', '#verhaal']) {
+    await kijk(v); const aantal = D.querySelectorAll('#balk button, #takken button').length;
+    for (let k = 0; k < aantal; k++) { const b = D.querySelectorAll('#balk button, #takken button')[k]; if (!b || b.offsetParent === null) continue; b.click(); await wacht(8); goed(D.querySelector('main').children.length > 0 && !/undefined|NaN/.test(D.body.innerText), w + ' ' + v + ': knop "' + b.textContent + '" maakt het scherm stuk'); }
+    const alle = D.querySelector('#takken button'); if (alle && alle.offsetParent) alle.click();
+  }
   for (const k of Object.keys(G.plaatsen)) await kijk('#kaart!plaats:' + k);
-  const q = Object.values(G.personen).at(-1).naam, z = D.querySelector('#zoek'); z.value = q; z.dispatchEvent(new W.Event('input')); goed(D.querySelector('#gevonden').innerText.includes(q), 'zoeken vindt ' + q + ' niet');
+  deel('knoppen en plaatsen');
+  const zoek = q => { const z = D.querySelector('#zoek'); z.value = q; z.dispatchEvent(new W.Event('input')); return D.querySelector('#gevonden').innerText; };
+  for (const p of Object.values(G.personen)) goed(zoek(p.naam).includes(p.naam), 'zoeken vindt ' + p.naam + ' niet');
+  for (const p of Object.keys(G.akten)) goed(zoek(G.akten[p].kort).includes(G.akten[p].kort), 'zoeken vindt akte ' + p + ' niet');
+  const pk = Object.values(G.akten).map(a => a.plaats).find(Boolean); if (pk) goed(zoek(G.plaatsen[pk].naam).includes('Plaatsen'), 'zoeken vindt de plaats niet');
+  deel('zoeken');
+  if (w < 500) for (const b of D.querySelectorAll('nav a, #balk button')) if (b.offsetParent) goed(b.offsetHeight >= 30, 'te kleine knop op een telefoon: ' + b.textContent);
 }
 (async () => { try { await breedte(1280, 800); await breedte(375, 740); } catch (e) { fouten.push('test gestopt: ' + e.message); }
-  await fetch('/uitslag', { method: 'POST', body: JSON.stringify({ n, fouten }) }); })();
+  await fetch('/uitslag', { method: 'POST', body: JSON.stringify({ n, fouten, tijden }) }); })();
 </script>

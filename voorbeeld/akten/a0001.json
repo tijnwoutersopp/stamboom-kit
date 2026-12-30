@@ -67,7 +67,7 @@
   "anderen": []
  },
  "kantlijn": "geen",
- "tekst": "Heden den vijftienden Maart 1886 verscheen Jan Lindeveld, oud zes en dertig jaren, smid, en verklaarde dat op den veertienden dezer is geboren een kind van het mannelijk geslacht, genaamd Hendrik, uit zijne huisvrouw Berendina Mulderink. Getuigen: Derk Mulderink, bakker, en Arend Bos, veldwachter.",
+ "tekst": "Heden den vijftienden Maart 1886 verscheen\nJan Lindeveld, oud zes en dertig jaren,\nsmid, en verklaarde dat op den veertienden\ndezer is geboren een kind van het mannelijk\ngeslacht, genaamd Hendrik, uit zijne\nhuisvrouw Berendina Mulderink. Getuigen:\nDerk Mulderink, bakker, en Arend Bos,\nveldwachter.",
  "kort": "Hendrik wordt geboren, als zoon van een smid.",
  "uitleg": "Jan Lindeveld kwam een dag na de geboorte aangifte doen. Bakker Derk Mulderink ging mee als getuige.",
  "gelezen": {
@@ -76,6 +76,75 @@
  },
  "nagekeken": {
   "door": "nakijker",
-  "op": "2026-01-11"
- }
+  "op": "2026-01-11",
+  "stempel": "8c850c083757"
+ },
+ "ontbreekt": {},
+ "plekken": [
+  {
+   "regel": 1,
+   "scan": 1,
+   "x": 6,
+   "y": 20.59,
+   "b": 88,
+   "h": 7.69
+  },
+  {
+   "regel": 2,
+   "scan": 1,
+   "x": 6,
+   "y": 28.28,
+   "b": 88,
+   "h": 7.69
+  },
+  {
+   "regel": 3,
+   "scan": 1,
+   "x": 6,
+   "y": 35.97,
+   "b": 88,
+   "h": 7.69
+  },
+  {
+   "regel": 4,
+   "scan": 1,
+   "x": 6,
+   "y": 43.67,
+   "b": 88,
+   "h": 7.69
+  },
+  {
+   "regel": 5,
+   "scan": 1,
+   "x": 6,
+   "y": 51.36,
+   "b": 88,
+   "h": 7.69
+  },
+  {
+   "regel": 6,
+   "scan": 1,
+   "x": 6,
+   "y": 59.05,
+   "b": 88,
+   "h": 7.69
+  },
+  {
+   "regel": 7,
+   "scan": 1,
+   "x": 6,
+   "y": 66.74,
+   "b": 88,
+   "h": 7.69
+  },
+  {
+   "regel": 8,
+   "scan": 1,
+   "x": 6,
+   "y": 74.43,
+   "b": 88,
+   "h": 7.69
+  }
+ ],
+ "plekken_stempel": "caedffb22873"
 }

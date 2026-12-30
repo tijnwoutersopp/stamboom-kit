@@ -51,7 +51,7 @@
   "anderen": []
  },
  "kantlijn": "geen",
- "tekst": "23 Junii baptizatus est Henricus, filius legitimus Bernhardi Lindefeldt et Annae Schürmann. Patrini: Henricus Schürmann et Gesina Lindefeldt.",
+ "tekst": "23 Junii baptizatus est Henricus, filius\nlegitimus Bernhardi Lindefeldt et Annae\nSchürmann. Patrini: Henricus Schürmann et\nGesina Lindefeldt.",
  "kort": "Henricus wordt gedoopt in Lindenstein.",
  "uitleg": "Zijn peter Henricus Schürmann droeg dezelfde voornaam.",
  "gelezen": {
@@ -60,6 +60,43 @@
  },
  "nagekeken": {
   "door": "nakijker",
-  "op": "2026-01-11"
- }
+  "op": "2026-01-11",
+  "stempel": "2c1730cfb595"
+ },
+ "ontbreekt": {},
+ "plekken": [
+  {
+   "regel": 1,
+   "scan": 1,
+   "x": 6,
+   "y": 29.74,
+   "b": 88,
+   "h": 11.11
+  },
+  {
+   "regel": 2,
+   "scan": 1,
+   "x": 6,
+   "y": 40.85,
+   "b": 88,
+   "h": 11.11
+  },
+  {
+   "regel": 3,
+   "scan": 1,
+   "x": 6,
+   "y": 51.96,
+   "b": 88,
+   "h": 11.11
+  },
+  {
+   "regel": 4,
+   "scan": 1,
+   "x": 6,
+   "y": 63.07,
+   "b": 88,
+   "h": 11.11
+  }
+ ],
+ "plekken_stempel": "01a48d0aac5b"
 }

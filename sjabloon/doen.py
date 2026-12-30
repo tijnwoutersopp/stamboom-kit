@@ -7,7 +7,24 @@
   python doen.py akte <soort>          een leeg bestand voor een nieuwe akte, met alle vakken
   python doen.py namen <bestand.csv>   vergelijkt gelezen namen met de stamboom
   python doen.py stand                 hoe ver zijn we, per tak
-  python doen.py opslag                hoeveel ruimte gebruiken we"""
+  python doen.py eindcontrole          wat staat er nog open, met tellingen
+
+Lezen en nakijken
+  python doen.py plek <akte>           regels van de tekst aanwijzen op de scan
+  python doen.py nagekeken <akte> <wie>
+  python doen.py blind <akte> ...      een stukje scan voor een lezer die niets weet
+  python doen.py leesstand | leeslijst [per pakket]
+Zoeken
+  python doen.py gaten | bewijs        welke akten missen we, hoe sterk is elke stap
+  python doen.py klikbaar              namen in het verhaal die nog geen link hebben
+Afspreken en leren
+  python doen.py helpers               welke helper is klaar, bezig of stilgevallen
+  python doen.py vraag ["..."]         vragen aan de eigenaar, nooit twee keer dezelfde
+  python doen.py les ["..."]           een nieuwe les, met de controle die hem voortaan voorkomt
+Computer
+  python doen.py bewaar                reservekopie van gegevens en onderzoek
+  python doen.py opslag | opruimen [--wis] | browsers [--wis]
+  python doen.py dicht <adres>         is de website zonder inlog echt dicht?"""
 import sys
 from pathlib import Path
 HIER = Path(__file__).resolve().parent
@@ -33,6 +50,9 @@ def main(a):
         webbrowser.open(f.as_uri()); return 0
     if wat in ('persoon', 'akte', 'namen', 'stand', 'opslag'):
         import hulp; return getattr(hulp, wat)(HIER, *a[1:]) or 0
+    if wat == 'eindcontrole': import eind; return eind.eindcontrole(HIER)
+    if wat in ('plek', 'nagekeken', 'blind', 'helpers', 'leesstand', 'leeslijst', 'gaten', 'bewijs', 'klikbaar', 'vraag', 'les', 'opruimen', 'browsers', 'bewaar', 'dicht'):
+        import werk; return getattr(werk, wat)(HIER, *a[1:]) or 0
     print(__doc__); return 0 if not wat else 2
 
 

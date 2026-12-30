@@ -2,21 +2,25 @@
  "vossenkerk": {
   "naam": "Vossenkerk",
   "lat": 52.32,
-  "lon": 6.05
+  "lon": 6.05,
+  "land": "NL"
  },
  "zandhoeve": {
   "naam": "Zandhoeve",
   "lat": 52.12,
-  "lon": 5.72
+  "lon": 5.72,
+  "land": "NL"
  },
  "oosterplas": {
   "naam": "Oosterplas",
   "lat": 52.71,
-  "lon": 6.42
+  "lon": 6.42,
+  "land": "NL"
  },
  "lindenstein": {
   "naam": "Lindenstein",
   "lat": 52.05,
-  "lon": 7.12
+  "lon": 7.12,
+  "land": "DE"
  }
 }

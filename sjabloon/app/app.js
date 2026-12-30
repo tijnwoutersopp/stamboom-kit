@@ -102,11 +102,11 @@ function waaier() {
   }
   const smal = innerWidth < 760, H = hoogst + laag, k = Math.min((innerWidth - 40) / (2 * breed), (innerHeight - (smal ? 270 : 230)) / H);
   const v = { x: 0, y: (laag - hoogst) / 2 - (smal ? 0 : 25) / k, w: innerWidth / k, h: innerHeight / k };
-  $('#balk').replaceChildren(weergave('waaier'), ...beweeg(svg, v, null, v.w / 25, v.w * 2));
+  $('#balk').replaceChildren(weergave('waaier'), ...beweeg(svg, v, null, v.w / 25, v.w * 2), h('button', { class: 'print', onclick: () => print() }, 'Afdrukken'));
   return [uitleg(), h('div', { class: 'waaier' }, svg)];
 }
-function boom(x) {
-  const start = P[x] ? x : G.midden[0], B = 124, H = 52, KOL = 140, RIJ = 108, diep = 3, br = 2 ** diep * KOL, ho = diep * RIJ + H + 30, doos = h('div', { class: 'boom' }), svg = s('svg', { width: br, height: ho });
+function tekenBoom(start, diep, licht) {
+  const B = 124, H = 52, KOL = 140, RIJ = 108, br = 2 ** diep * KOL, ho = diep * RIJ + H + 30, doos = h('div', { class: 'boom' }), svg = s('svg', { width: br, height: ho });
   const mx = (g, k) => (k + .5) * 2 ** (diep - g) * KOL, top = g => ho - H - g * RIJ;
   doos.style.cssText = `width:${br}px;height:${ho}px`; doos.append(svg);
   const zet = (i, g, k, kindId, label) => {
@@ -114,12 +114,16 @@ function boom(x) {
     if (g) svg.append(s('path', { class: label, 'data-van': kindId, 'data-naar': i || '', d: `M${mx(g - 1, k >> 1)} ${top(g - 1)}V${top(g - 1) - 26}H${m}V${y + H}`, style: i ? null : 'opacity:.3' }));
     if (!p) { doos.append(h('div', { class: 'vak leeg', style: plek }, 'Nog niet bekend')); return; }
     const heel = !g && G.midden.includes(i);
-    doos.append(h('a', { class: 'vak' + (heel ? ' midden' : ''), href: open(i), 'data-p': i, style: plek + (heel ? '' : `background:color-mix(in srgb,${kleur(i)} ${(STERK[label] || 1) * 100}%,#fff)`) }, h('span', {}, heel ? G.midden.map(q => P[q].naam.split(' ')[0]).join(', ') : p.naam), h('small', {}, jaren(p))));
+    doos.append(h('a', { class: 'vak' + (heel ? ' midden' : '') + (licht?.has(i) ? ' licht' : ''), href: open(i), 'data-p': i, style: plek + (heel ? '' : `background:color-mix(in srgb,${kleur(i)} ${(STERK[label] || 1) * 100}%,#fff)`) }, h('span', {}, heel ? G.midden.map(q => P[q].naam.split(' ')[0]).join(', ') : p.naam), h('small', {}, jaren(p))));
     const op = Object.keys(p.ouders).length;
     if (g === diep) { if (op) doos.append(h('a', { class: 'meer', href: naar('boom', i), 'aria-label': 'Verder met de ouders van ' + p.naam, style: `left:${m - 13}px;top:${y - 30}px` }, '+')); return; }
     if (op || !p.leeft) ['vader', 'moeder'].forEach((r, q) => zet(p.ouders[r]?.id, g + 1, 2 * k + q, i, p.ouders[r]?.label));
   };
   zet(start, 0, 0);
+  return doos;
+}
+function boom(x) {
+  const start = P[x] ? x : G.midden[0], doos = tekenBoom(start, 3);
   const terug = (kinderen[start] || []).find(i => nummers[i]), veld = h('div', { class: 'boomveld' }, doos);
   $('#balk').replaceChildren(...[terug && h('button', { onclick: () => location.hash = naar('boom', terug) }, 'Terug'), weergave('boom')].filter(Boolean));
   requestAnimationFrame(() => { veld.scrollLeft = (veld.scrollWidth - veld.clientWidth) / 2; veld.scrollTop = veld.scrollHeight; });
@@ -130,6 +134,7 @@ function tijdlijn() {
   for (const [i, p] of Object.entries(P)) if (!p.leeft && mee(takVan(i))) for (const [k, t] of [['geboren', p.geboren.gedoopt ? 'gedoopt' : 'geboren'], ['overleden', 'overleden']]) if (jaar(p[k].datum) && !/^(na|voor) /.test(p[k].datum)) zet(p[k].datum, 1, () => h('a', { href: open(i) }, h('small', {}, [datum(p[k].datum), plaats(p[k].plaats)].filter(Boolean).join(', ')), h('b', {}, `${p.naam} ${t}`), takjes(takVan(i))));
   for (const [i, a] of Object.entries(A)) if (jaar(a.datum) && mee(akteTak(i)) && !['geboorte', 'doop', 'overlijden', 'begraven'].includes(a.soort)) zet(a.datum, 1, () => h('a', { href: open(i) }, h('small', {}, [datum(a.datum), plaats(a.plaats)].filter(Boolean).join(', ')), h('b', {}, a.kort), takjes(akteTak(i))));
   for (const v of G.verhaal) if (jaar(v.periode)) zet(v.periode.slice(0, 4), 0, () => h('a', { class: 'vh', href: naar('verhaal', v.id) }, h('small', {}, 'Uit het verhaal, ' + v.periode), h('b', {}, v.titel)));
+  for (const w of G.wereld || []) zet(String(w.jaar), 0, () => h('p', { class: 'wereld' }, w.tekst));
   r.sort(opJaar(x => x[0])); const per = {};
   for (const x of r) (per[jaar(x[0])] ||= []).push(x);
   return h('div', { class: 'blad breed' }, h('h1', {}, 'Door de jaren heen'), Object.entries(per).map(([j, xs]) => { const l = xs.filter(x => x[1]), v = xs.filter(x => !x[1]);
@@ -156,30 +161,81 @@ function kaart() {
   }, 6, 900));
   return h('div', { class: 'kaart' }, svg);
 }
-function akten(x) {
-  const ids = Object.keys(A).sort(opJaar(i => A[i].datum || '')).filter(i => mee(akteTak(i))), soorten = [...new Set(Object.values(A).map(a => a.soort))].sort();
-  $('#balk').replaceChildren(h('select', { 'aria-label': 'Soort', onchange: e => location.hash = naar('akten', e.target.value) }, h('option', { value: '' }, 'Alle soorten'), soorten.map(q => h('option', { value: q, selected: q === x }, SOORT[q]))));
-  return h('div', { class: 'blad breed' }, h('div', { class: 'galerij' }, ids.filter(i => !x || A[i].soort === x).map((i, n) => { const a = A[i], f = a.scans?.[0]?.bestand;
-    return h('a', { href: open(i), class: f ? null : 'tekst', style: `--d:${[-.6, .5, -.3, .8][n % 4]}deg` }, f ? h('img', { src: 'scans/' + f, alt: a.kort }) : h('b', {}, a.kort), h('small', {}, [SOORT[a.soort], datum(a.datum)].filter(Boolean).join(', ')), takjes(akteTak(i))); })));
+const F = { soort: '', plaats: '', eeuw: '', lijst: false };
+function akten() {
+  const alle = Object.keys(A).sort(opJaar(i => A[i].datum || '')), uniek = f => [...new Set(alle.map(i => f(A[i])).filter(Boolean))].sort();
+  const eeuw = a => jaar(a.datum) ? String(Math.floor(jaar(a.datum) / 50) * 50) : '';
+  const ids = alle.filter(i => mee(akteTak(i)) && (!F.soort || A[i].soort === F.soort) && (!F.plaats || A[i].plaats === F.plaats) && (!F.eeuw || eeuw(A[i]) === F.eeuw));
+  const keus = (k, naam, w, t) => w.length > 1 && h('select', { 'aria-label': naam, 'data-keus': k, onchange: e => { F[k] = e.target.value; opnieuw(); } }, h('option', { value: '' }, naam), w.map(q => h('option', { value: q, selected: q === F[k] }, t(q))));
+  $('#balk').replaceChildren(...[h('button', { 'aria-pressed': String(F.lijst), onclick: () => { F.lijst = !F.lijst; opnieuw(); } }, F.lijst ? 'Galerij' : 'Lijst'), keus('soort', 'Alle soorten', uniek(a => a.soort), q => SOORT[q]), keus('plaats', 'Alle plaatsen', uniek(a => a.plaats), plaats), keus('eeuw', 'Alle jaren', uniek(eeuw), q => `${q} tot ${+q + 49}`)].filter(Boolean));
+  const kop = h('p', { class: 'telling' }, h('span', { 'data-tel': ids.length }, ids.length), ids.length === 1 ? ' akte' : ' akten');
+  if (F.lijst) return h('div', { class: 'blad' }, kop, ids.map(akteRij));
+  return h('div', { class: 'blad breed' }, kop, h('div', { class: 'galerij' }, ids.map((i, n) => { const a = A[i], f = a.scans?.[0]?.bestand;
+    return h('a', { href: open(i), class: f ? null : 'tekst', style: `--d:${[-.6, .5, -.3, .8][n % 4]}deg` }, f ? h('img', { src: 'scans/' + f, alt: a.kort, loading: 'lazy' }) : h('b', {}, a.kort), h('small', {}, [SOORT[a.soort], datum(a.datum)].filter(Boolean).join(', ')), takjes(akteTak(i))); })));
+}
+let ernaast = false;
+const inHoofdstuk = v => new Set(v.delen.flatMap(d => (d.stukken || []).map(q => q.p)).filter(i => P[i]));
+/* De jongste mens uit het hoofdstuk onderaan, de rest erboven. Wie in het hoofdstuk voorkomt, krijgt een rand. */
+function naast(v) {
+  const wie = inHoofdstuk(v), start = [...wie].filter(i => nummers[i]).sort((a, b) => nummers[a][0] - nummers[b][0])[0] || G.midden[0];
+  const kind = (kinderen[start] || []).find(i => nummers[i]);
+  $('#naast')?.replaceChildren(h('p', { class: 'hfd' }, v.titel), tekenBoom(kind || start, 2, wie));
 }
 function verhaal(x) {
-  const tel = { n: 0 };
+  const tel = { n: 0 }, alinea = d => d.soort === 'beeld' ? A[d.akte]?.scans && h('figure', {}, h('a', { href: open(d.akte) }, h('img', { src: 'scans/' + A[d.akte].scans[0].bestand, alt: d.tekst })), h('figcaption', {}, d.tekst)) : h('p', { class: d.soort === 'toen' ? 'toen' : null }, tekst(d.stukken, tel));
+  const hs = G.verhaal.map((v, n) => h('section', { id: 'h-' + v.id }, h('p', { class: 'hfd' }, `Hoofdstuk ${n + 1}, ${v.periode}`), h('h2', {}, v.titel), v.delen.map(alinea)));
   if (x) requestAnimationFrame(() => document.getElementById('h-' + x)?.scrollIntoView());
-  return h('article', { class: 'blad verhaal' }, h('h1', {}, G.titel), !G.verhaal.length && h('p', {}, 'Het verhaal komt later.'), G.verhaal.map((v, n) => [h('p', { class: 'hfd' }, `Hoofdstuk ${n + 1}, ${v.periode}`), h('h2', { id: 'h-' + v.id }, v.titel),
-    v.delen.map(d => d.soort === 'beeld' ? A[d.akte]?.scans && h('figure', {}, h('a', { href: open(d.akte) }, h('img', { src: 'scans/' + A[d.akte].scans[0].bestand, alt: d.tekst })), h('figcaption', {}, d.tekst)) : h('p', { class: d.soort === 'toen' ? 'toen' : null }, tekst(d.stukken, tel)))]));
+  if (hs.length) $('#balk').replaceChildren(h('button', { id: 'knopnaast', 'aria-pressed': String(ernaast), onclick: () => { ernaast = !ernaast; opnieuw(true); } }, 'Stamboom ernaast'));
+  if (ernaast && hs.length) requestAnimationFrame(() => {
+    naast(G.verhaal.find(v => v.id === x) || G.verhaal[0]);
+    const kijk = new IntersectionObserver(r => { for (const q of r) if (q.isIntersecting) naast(G.verhaal[hs.indexOf(q.target)]); }, { rootMargin: '-35% 0px -60% 0px' });
+    hs.forEach(q => kijk.observe(q));
+  });
+  return h('div', { class: ernaast ? 'metboom' : null }, h('article', { class: 'blad verhaal' }, h('h1', {}, G.titel), !hs.length && h('p', {}, 'Het verhaal komt later.'),
+    hs.length > 1 && h('details', { class: 'inhoud' }, h('summary', {}, 'Inhoud'), h('ol', {}, G.verhaal.map(v => h('li', {}, h('a', { href: naar('verhaal', v.id) }, v.titel), h('small', {}, ' ' + v.periode))))), hs), ernaast && h('aside', { id: 'naast', 'aria-label': 'Stamboom bij dit hoofdstuk' }));
 }
 const SCHERM = { waaier, boom, akten, tijdlijn, kaart, verhaal }, NAAM = { waaier: 'Stamboom', akten: 'Akten', tijdlijn: 'Tijdlijn', kaart: 'Kaart', verhaal: 'Verhaal' };
 
 /* --- paneel --- */
+const OP = ['', '', 'groot', 'overgroot', 'betovergroot', 'oud', 'oudgroot', 'oudovergroot', 'oudbetovergroot', 'stam', 'stamgroot', 'stamovergroot', 'stambetovergroot'];
+const midden = () => G.midden.map(i => P[i].roepnaam || P[i].naam.split(' ')[0]).join(', ').replace(/, ([^,]*)$/, ' en $1');
+function verwant(i) {
+  if (G.midden.includes(i)) return '';
+  if (nummers[i]) return [...new Set(nummers[i].map(n => { const g = Math.floor(Math.log2(n)); return g < OP.length ? OP[g] + (n % 2 ? 'moeder' : 'vader') : `voor${n % 2 ? 'moeder' : 'vader'}, ${g} generaties terug,`; }))].join(' en ') + ' van ' + midden();
+  const ouder = Object.values(P[i].ouders).map(o => o.id).find(o => (kinderen[o] || []).some(k => k !== i && nummers[k]));
+  if (ouder) return (P[i].geslacht === 'man' ? 'broer van ' : P[i].geslacht === 'vrouw' ? 'zus van ' : 'kind uit hetzelfde gezin als ') + P[kinderen[ouder].find(k => k !== i && nummers[k])].naam;
+  const kind = (kinderen[i] || []).find(k => P[k]); return kind ? 'ouder van ' + P[kind].naam : '';
+}
+function levensloop(i) {
+  const p = P[i], g = p.geboren.datum, r = [], dag = d => /^\d{4}-\d\d-\d\d$/.test(d || '');
+  const erbij = (d, t, naarToe) => jaar(d) && r.push([d, t, naarToe]);
+  const oud = d => { if (!jaar(g) || d === g) return ''; let n = jaar(d) - jaar(g); if (dag(d) && dag(g)) { if (d.slice(5) < g.slice(5)) n--; return n + ' jaar'; } return 'ongeveer ' + n + ' jaar'; };
+  erbij(g, p.geboren.gedoopt ? 'Gedoopt' : 'Geboren');
+  for (const a of bij[i] || []) if (A[a].soort === 'huwelijk') for (const [v, x] of regels(A[a])) if (x.persoon === i && /^bruid(egom)?$/.test(v)) erbij(A[a].gebeurtenis || A[a].datum, 'Trouwt met ' + (q => P[q?.persoon]?.naam || q?.naam || 'onbekend')(A[a].rollen[v === 'bruid' ? 'bruidegom' : 'bruid'][0]), a);
+  for (const k of kinderen[i] || []) if (!P[k].leeft) erbij(P[k].geboren.datum, `${P[k].naam} wordt ${P[k].geboren.gedoopt ? 'gedoopt' : 'geboren'}`, k);
+  for (const k of partners[i] || []) if (!P[k].leeft && jaar(P[k].overleden.datum) && (!jaar(p.overleden.datum) || P[k].overleden.datum < p.overleden.datum)) erbij(P[k].overleden.datum, `${P[k].naam} overlijdt`, k);
+  erbij(p.overleden.datum, 'Overleden');
+  if (r.length < 3) return null;
+  return [h('h2', {}, 'Levensloop'), h('ol', { class: 'loop' }, r.sort(opJaar(q => q[0])).map(([d, t, n]) => h('li', {}, h('small', {}, [datum(d), oud(d)].filter(Boolean).join(', ')), n ? h('a', { href: open(n), class: 'wie' }, t) : t)))];
+}
+function over() {
+  const boom = [...new Set(Object.values(G.plekken))], stap = {};
+  for (const i of boom) for (const o of Object.values(P[i].ouders)) stap[o.label] = (stap[o.label] || 0) + 1;
+  const tel = (n, t) => h('li', {}, h('b', { 'data-tel': n }, n), ' ' + t);
+  return [h('h1', {}, 'Over deze stamboom'), h('ul', { class: 'cijfers' }, tel(boom.length, 'mensen in de stamboom'), tel(Object.keys(A).length, 'akten om te lezen'), tel(Object.keys(PLEK).length, 'plaatsen op de kaart'), tel(G.verhaal.length, 'hoofdstukken')),
+    h('h2', {}, 'Hoe zeker is het?'), [['bewezen', 'Een oude akte noemt ouder en kind samen.'], ['waarschijnlijk', 'Naam, plaats en tijd passen bij elkaar.'], ['onzeker', 'Het kan ook iemand anders zijn.'], ['familie', 'Zo is het in de familie doorverteld.']].map(([l, t]) => h('p', {}, h('span', { class: 'lab ' + l }, LABEL[l]), ' ', t, h('small', {}, ` ${stap[l] || 0} keer.`))),
+    TAK.filter(q => q.id).length > 1 && [h('h2', {}, 'Per tak'), h('dl', {}, TAK.filter(q => q.id).map(q => { const w = boom.filter(i => takVan(i).includes(q.k)), j = w.map(i => jaar(P[i].geboren?.datum)).filter(Boolean); return [h('dt', {}, takjes([q.k])), h('dd', {}, `${w.length} ${w.length === 1 ? 'mens' : 'mensen'}` + (j.length ? `, vanaf ${Math.min(...j)}` : ''))]; }))],
+    h('h2', {}, 'Rondkijken'), h('p', {}, 'Klik op een naam voor het leven van die persoon. Een klein cijfer in de tekst opent de akte. Klik in een akte op een regel tekst, dan zie je die plek op het oude papier.'), h('p', {}, 'Van wie nog leeft, staat alleen de naam hier.'), h('p', {}, h('small', {}, 'Bijgewerkt op ' + datum(G.gemaakt)))];
+}
 function persoon(i) {
-  const p = P[i], tel = { n: 0 }, uit = [h('h1', {}, p.naam), h('div', {}, takjes(takVan(i)))];
+  const p = P[i], tel = { n: 0 }, uit = [h('h1', {}, p.naam), verwant(i) && h('p', { class: 'verwant' }, verwant(i)), h('div', {}, takjes(takVan(i)))];
   if (p.leeft) return [...uit, familie(i)];
   if (p.portret) uit.push(h('figure', {}, h('img', { src: 'scans/' + p.portret.bestand, alt: p.naam })));
   const feit = k => [datum(p[k].datum), plaats(p[k].plaats)].filter(Boolean).join(', ');
   const f = [[p.geboren.gedoopt ? 'Gedoopt' : 'Geboren', feit('geboren')], ['Overleden', feit('overleden')], ['Werk', (p.beroepen || []).join(', ')], ['Roepnaam', p.roepnaam]].filter(q => q[1]);
   uit.push(h('dl', {}, f.map(([a, b]) => [h('dt', {}, a), h('dd', {}, b)])));
   if (p.leven?.length) uit.push(p.leven.map(a => h('p', {}, tekst(a, tel))));
-  uit.push(familie(i));
+  uit.push(levensloop(i), familie(i));
   const ak = [...(bij[i] || [])].sort(opJaar(a => A[a].datum || ''));
   if (ak.length) uit.push(h('h2', {}, 'Akten'), ak.map(akteRij));
   return uit;
@@ -191,20 +247,45 @@ function familie(i) {
     kinderen[i] && [h('h2', {}, 'Kinderen'), [...kinderen[i]].sort(opJaar(q => P[q].geboren?.datum || '9999')).map(q => persoonRij(q))],
     nummers[i] && h('p', {}, h('a', { href: naar('boom', i) }, 'Bekijk in de boom'))];
 }
+/* De scan: slepen, scrollen, knoppen, en ga() naar de plek van een regel. */
+function kijker(a) {
+  let nu = 0, van = null; const v = { x: 0, y: 0, k: 1 }, img = h('img', { draggable: 'false' }), merk = h('i', { class: 'merk', hidden: true }), vel = h('div', { class: 'vel' }, img, merk), doos = h('div', { class: 'kijk' }, vel), blad = h('span', {}), onder = h('figcaption', {});
+  const zet = glij => { vel.style.transition = glij ? 'transform .45s' : 'none'; vel.style.transform = `translate(${v.x}px,${v.y}px) scale(${v.k})`; };
+  const zoom = (f, x = doos.clientWidth / 2, y = doos.clientHeight / 2, glij) => { const k = Math.min(8, Math.max(.2, v.k * f)); v.x = x - (x - v.x) * k / v.k; v.y = y - (y - v.y) * k / v.k; v.k = k; zet(glij); };
+  const heel = () => { v.k = Math.min(1, doos.clientHeight / (vel.offsetHeight || 1)); v.x = (doos.clientWidth - vel.offsetWidth * v.k) / 2; v.y = Math.max(0, (doos.clientHeight - vel.offsetHeight * v.k) / 2); merk.hidden = true; zet(); };
+  const laad = async n => { nu = n; const q = a.scans[n]; img.alt = q.bijschrift || a.kort; img.src = 'scans/' + q.bestand; blad.textContent = `${n + 1} van ${a.scans.length}`; onder.textContent = q.bijschrift || ''; try { await img.decode(); } catch { /* de schermtest meldt een kapot plaatje */ } heel(); };
+  doos.addEventListener('wheel', e => { e.preventDefault(); const r = doos.getBoundingClientRect(); zoom(e.deltaY > 0 ? 1 / 1.15 : 1.15, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+  doos.addEventListener('pointerdown', e => { van = [e.clientX, e.clientY]; doos.setPointerCapture(e.pointerId); });
+  doos.addEventListener('pointermove', e => { if (!van) return; v.x += e.clientX - van[0]; v.y += e.clientY - van[1]; van = [e.clientX, e.clientY]; zet(); });
+  for (const k of ['pointerup', 'pointercancel']) doos.addEventListener(k, () => van = null);
+  const ga = async q => {
+    if (q.scan - 1 !== nu) await laad(q.scan - 1);
+    const W = vel.offsetWidth, H = vel.offsetHeight, w = doos.clientWidth, hg = doos.clientHeight; v.k = Math.min(4, Math.max(1, w * .94 / (q.b / 100 * W)));
+    v.x = w / 2 - (q.x + q.b / 2) / 100 * W * v.k; v.y = hg / 2 - (q.y + q.h / 2) / 100 * H * v.k;
+    merk.style.cssText = `left:${q.x}%;top:${q.y}%;width:${q.b}%;height:${q.h}%`; merk.hidden = false; zet(true);
+  };
+  const meer = a.scans.length > 1, stap = d => laad((nu + d + a.scans.length) % a.scans.length);
+  const e = h('div', { class: 'scan' }, doos, onder, h('div', { class: 'knoppen' }, meer && h('button', { onclick: () => stap(-1), 'aria-label': 'Vorig blad' }, '‹'), meer && blad, meer && h('button', { onclick: () => stap(1), 'aria-label': 'Volgend blad' }, '›'),
+    h('button', { onclick: () => zoom(1 / 1.4, undefined, undefined, true), 'aria-label': 'Uitzoomen' }, '−'), h('button', { onclick: () => zoom(1.4, undefined, undefined, true), 'aria-label': 'Inzoomen' }, '+'), h('button', { onclick: heel }, 'Heel blad')));
+  laad(0); return { e, ga };
+}
 function akte(i) {
-  const a = A[i], v = a.vindplaats, scan = (a.scans || []).map(q => h('figure', { style: 'margin:0 0 18px' }, h('img', { src: 'scans/' + q.bestand, alt: q.bijschrift || a.kort, style: 'max-height:none', onclick: e => e.target.closest('.scan').classList.toggle('groot') }), q.bijschrift && h('figcaption', {}, q.bijschrift)));
-  return h('div', { class: scan.length ? null : 'zonder' }, scan.length > 0 && h('div', { class: 'scan' }, scan), h('div', { class: 'lees' },
-    h('small', {}, [SOORT[a.soort], datum(a.gebeurtenis || a.datum), plaats(a.plaats)].filter(Boolean).join(', ')), h('h1', {}, a.kort), a.uitleg && h('p', {}, a.uitleg), h('h2', {}, 'Wie staan erin'),
+  const a = A[i], v = a.vindplaats, kijk = a.scans?.length ? kijker(a) : null, plekken = Object.fromEntries((a.plekken || []).map(q => [q.regel, q]));
+  const wijs = (q, e) => { for (const b of e.currentTarget.parentNode.children) b.classList.toggle('nu', b === e.currentTarget); kijk.ga(q); };
+  const regel = (t, n) => kijk && plekken[n + 1] ? h('button', { class: 'regel', 'data-regel': n + 1, onclick: e => wijs(plekken[n + 1], e) }, t) : h('span', { class: 'regel' }, t || ' ');
+  return h('div', { class: kijk ? null : 'zonder' }, kijk?.e, h('div', { class: 'lees' },
+    h('small', {}, [SOORT[a.soort], datum(a.gebeurtenis || a.datum), plaats(a.plaats)].filter(Boolean).join(', ')), h('h1', {}, a.kort), a.uitleg && h('p', {}, a.uitleg), (a.vergissingen || []).map(q => h('p', { class: 'soft' }, `In de akte staat ${q.staat}; dat moet ${q.klopt} zijn.`)), h('h2', {}, 'Wie staan erin'),
     h('dl', {}, Object.entries(a.rollen).filter(([, r]) => Array.isArray(r) && r.length).map(([k, r]) => [h('dt', {}, VAK[k] || k), h('dd', {}, r.map(x => h('div', {}, persoonLink(x.persoon, x.naam) || x.naam, h('small', {}, [x.verband, x.leeftijd && (/^\d+$/.test(x.leeftijd) ? x.leeftijd + ' jaar' : x.leeftijd), x.beroep, x.woonplaats].filter(Boolean).join(', ')))))])),
-    a.kantlijn && [h('h2', {}, 'In de kantlijn'), h('p', {}, a.kantlijn)], a.tekst && [h('h2', {}, 'Zo staat het er'), h('p', { class: 'lett' }, a.tekst)],
-    h('h2', {}, 'Waar dit ligt'), h('p', {}, [v.archief, v.toegang && 'toegang ' + v.toegang, v.inventaris && 'nummer ' + v.inventaris, v.blad && 'blad ' + v.blad, v.aktenummer && 'akte ' + v.aktenummer].filter(Boolean).join(', ')),
+    a.kantlijn && [h('h2', {}, 'In de kantlijn'), h('p', {}, a.kantlijn)], a.tekst && [h('h2', {}, 'Zo staat het er'), kijk && a.plekken && h('small', {}, 'Klik op een regel om hem op het blad te zien.'), h('div', { class: 'lett' }, a.tekst.split('\n').map(regel))],
+    h('h2', {}, 'Waar dit ligt'), h('p', {}, [v.archief, v.toegang && 'toegang ' + v.toegang, v.inventaris && 'nummer ' + v.inventaris, v.blad && 'blad ' + v.blad, v.beeld && 'beeld ' + v.beeld, v.aktenummer && 'akte ' + v.aktenummer].filter(Boolean).join(', ')),
     /^https?:/.test(v.link || '') && h('p', {}, h('a', { href: v.link, target: '_blank', rel: 'noopener noreferrer' }, 'Bekijk bij het archief'))));
 }
 const plek = k => [h('h1', {}, plaats(k)), [...(PLEK[k] || [])].map(i => P[i] ? persoonRij(i) : akteRij(i))];
-const inhoud = b => P[b] ? persoon(b) : b?.startsWith('plaats:') && G.plaatsen[b.slice(7)] ? plek(b.slice(7)) : null;
+const inhoud = b => b === 'over' ? over() : P[b] ? persoon(b) : b?.startsWith('plaats:') && G.plaatsen[b.slice(7)] ? plek(b.slice(7)) : null;
 const sluit = a => h('a', { class: 'x', href: naar(a.v, a.x), 'aria-label': 'Sluiten' }, '×');
 
 let vorig = null;
+function opnieuw(blijf) { const y = scrollY; vorig = null; toon(); if (blijf) scrollTo(0, y); }
 function toon() {
   const a = adres(), sleutel = a.v + '/' + (a.x || '') + [...kies];
   if (sleutel !== vorig) { $('#balk').replaceChildren(); $('#scherm').replaceChildren(...[SCHERM[a.v](a.x)].flat(9).filter(Boolean)); $('#balk').hidden = !$('#balk').children.length; scrollTo(0, 0); vorig = sleutel; }
@@ -223,10 +304,20 @@ function zoek() {
   const q = plat($('#zoek').value.trim()), d = $('#gevonden'), w = q.split(/\s+/);
   if (q.length < 2) { d.hidden = true; return; }
   const past = t => w.every(x => plat(t).includes(x));
-  const r = [...Object.keys(P).filter(i => past(P[i].naam + ' ' + (P[i].roepnaam || ''))).map(i => persoonRij(i)), ...Object.keys(PLEK).filter(k => past(plaats(k))).map(k => h('a', { class: 'rij', href: open('plaats:' + k) }, plaats(k), h('small', {}, 'plaats')))].slice(0, 30);
-  d.replaceChildren(...(r.length ? r : [h('p', { style: 'margin:8px 10px' }, 'Niemand met deze naam.')])); d.hidden = false;
+  const deel = (kop, l) => l.length ? [h('small', { class: 'kop' }, kop), ...l.slice(0, 12), l.length > 12 && h('small', { class: 'kop' }, `en nog ${l.length - 12}`)] : [];
+  const mens = Object.keys(P).filter(i => past(P[i].naam + ' ' + (P[i].roepnaam || ''))), plek = Object.keys(PLEK).filter(k => past(plaats(k)));
+  const ak = Object.keys(A).filter(i => past([A[i].kort, SOORT[A[i].soort], plaats(A[i].plaats), jaar(A[i].datum) || '', ...regels(A[i]).map(([, x]) => x.naam)].join(' ')));
+  const r = [...deel('Mensen', mens.map(i => persoonRij(i))), ...deel('Plaatsen', plek.map(k => h('a', { class: 'rij', href: open('plaats:' + k) }, plaats(k)))), ...deel('Akten', ak.map(akteRij))].filter(Boolean);
+  d.replaceChildren(...(r.length ? r : [h('p', { style: 'margin:8px 10px' }, 'Niets gevonden.')])); d.hidden = false;
 }
 $('#zoek').addEventListener('input', zoek);
+$('.zoek').addEventListener('keydown', e => {
+  const l = [...document.querySelectorAll('#gevonden a')], n = l.indexOf(document.activeElement);
+  if (e.key === 'ArrowDown' && l.length) { e.preventDefault(); l[(n + 1) % l.length].focus(); }
+  if (e.key === 'ArrowUp' && l.length) { e.preventDefault(); n < 1 ? $('#zoek').focus() : l[n - 1].focus(); }
+  if (e.key === 'Enter' && e.target.id === 'zoek' && l.length) l[0].click();
+});
 addEventListener('click', e => { if (e.target.closest('#gevonden a') || !e.target.closest('.zoek')) $('#gevonden').hidden = true; });
 document.title = $('#titel').textContent = G.titel;
+$('#over').addEventListener('click', () => location.hash = open('over'));
 toon();

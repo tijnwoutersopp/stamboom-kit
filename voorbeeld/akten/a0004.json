@@ -52,5 +52,9 @@
   "door": "lezer 1",
   "op": "2026-01-10"
  },
- "nagekeken": null
+ "nagekeken": null,
+ "ontbreekt": {
+  "scan": "alleen in de zoeklijst gezien",
+  "tekst": "alleen in de zoeklijst gezien"
+ }
 }

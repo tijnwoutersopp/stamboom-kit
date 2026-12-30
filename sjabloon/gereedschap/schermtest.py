@@ -25,7 +25,7 @@ def test(map_, seconden=300):
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), H); threading.Thread(target=srv.serve_forever, daemon=True).start()
     profiel = tempfile.mkdtemp(prefix='stamboomtest-')
     p = subprocess.Popen([b, '--headless=new', f'--user-data-dir={profiel}', '--no-first-run', '--use-mock-keychain', '--disable-features=MacAppCodeSignClone',
-        '--disable-background-timer-throttling', '--window-size=1400,900', f'http://127.0.0.1:{srv.server_port}/schermtest.html'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        '--disable-background-timer-throttling', '--disable-ipc-flooding-protection', '--window-size=1400,900', f'http://127.0.0.1:{srv.server_port}/schermtest.html'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try: klaar.wait(seconden)
     finally:
         if os.name == 'nt': subprocess.run(['taskkill', '/F', '/T', '/PID', str(p.pid)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -41,4 +41,5 @@ def test(map_, seconden=300):
     if not klaar.is_set(): print(f'De schermtest gaf na {seconden} seconden geen antwoord. Dat telt als mislukt.'); return 1
     for f in uitslag['fouten']: print('FOUT ', f)
     print(f'Schermtest: {uitslag["n"]} controles, {len(uitslag["fouten"])} fouten (breed en smal).')
+    if sum(uitslag['tijden'].values()) > 20000: print('Tijd per deel: ' + ', '.join(f'{k} {v / 1000:.0f} s' for k, v in uitslag['tijden'].items()))
     return 1 if uitslag['fouten'] or not uitslag['n'] else 0

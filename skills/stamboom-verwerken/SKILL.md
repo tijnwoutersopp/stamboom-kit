@@ -9,11 +9,16 @@ Een sessie tegelijk schrijft in `gegevens/`. Lees eerst `GEGEVENS.md` en `AFSPRA
 
 1. Neem alleen vondsten die zijn nagekeken. Bundel ze.
 2. Werk bij: de akte, de persoon, de stap naar de ouder met label, `plaatsen.json`. Een reden komt in `onderzoek/notities/`.
-3. `python doen.py controle`. Los elke fout op in de gegevens. Maak een controle nooit soepeler om erlangs te komen; klopt de controle zelf niet, leg dat dan voor.
-4. `python doen.py test`. Dat maakt de app en klikt hem helemaal door.
-5. Veranderde er iets aan het scherm? Kijk zelf, breed en smal.
-6. Werk `STAND.md` bij: wat is er nieuw, wat staat open.
+3. Wijs de regels aan op de scan: `python doen.py plek <akte>`. In de app springt de scan dan naar de regel.
+4. `python doen.py controle`. Los elke fout op in de gegevens. Maak een controle nooit soepeler om erlangs te komen; klopt de controle zelf niet, leg dat dan voor.
+5. `python doen.py test`. Dat maakt de app en klikt hem helemaal door.
+6. Veranderde er iets aan het scherm? Kijk zelf, breed en smal.
+7. Werk `STAND.md` bij: wat is er nieuw, wat staat open.
 
 **Het verhaal komt laat.** Schrijf een hoofdstuk pas als die lijn klaar is, anders schrijf je het tien keer. Schrijf voor een tante die niets van het onderzoek weet: niet hoe wij iets vonden, wel wie iemand was. Elke alinea heeft een bron, of begint met `> Toen:` (achtergrond) of `~` (van de familie gehoord).
 
-**Glipte er een fout door?** Herstel hem en voeg een controle toe aan `gereedschap/controle.py`. Meld dat ook aan wie het pakket beheert, zodat de volgende stamboom hem ook heeft.
+Lees eerst `handboek/verhaal.md`, en `handboek/gevoelig.md` als het schuurt.
+
+**Alles af?** `python doen.py eindcontrole`. Zeg pas "klaar" als daar niets meer openstaat.
+
+**Glipte er een fout door?** Voeg eerst een controle toe aan `gereedschap/extra.py`, kijk of die de fout vindt, en herstel hem dan. Leg de les vast met `python doen.py les`. Meld dat ook aan wie het pakket beheert, zodat de volgende stamboom hem ook heeft.

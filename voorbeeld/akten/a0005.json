@@ -56,7 +56,7 @@
   "anderen": []
  },
  "kantlijn": "geen",
- "tekst": "Hendrik Lindeveld, oud 65 jaar, smid, gehuwd met Johanna Hofstee, zoon van Jan Lindeveld en Berendina Mulderink, is overleden op den twintigsten November 1951.",
+ "tekst": "Hendrik Lindeveld, oud 65 jaar, smid, gehuwd\nmet Johanna Hofstee, zoon van Jan Lindeveld\nen Berendina Mulderink, is overleden op den\ntwintigsten November 1951. Aangever: Teunis\nBos, begrafenisondernemer.",
  "kort": "Hendrik Lindeveld overlijdt op 65-jarige leeftijd.",
  "uitleg": "",
  "gelezen": {
@@ -65,7 +65,52 @@
  },
  "nagekeken": {
   "door": "nakijker",
-  "op": "2026-01-11"
+  "op": "2026-01-11",
+  "stempel": "26a3f0f7a2b3"
  },
- "levenden_nagekeken": true
+ "levenden_nagekeken": true,
+ "ontbreekt": {},
+ "plekken": [
+  {
+   "regel": 1,
+   "scan": 1,
+   "x": 6,
+   "y": 26.76,
+   "b": 88,
+   "h": 10.0
+  },
+  {
+   "regel": 2,
+   "scan": 1,
+   "x": 6,
+   "y": 36.76,
+   "b": 88,
+   "h": 10.0
+  },
+  {
+   "regel": 3,
+   "scan": 1,
+   "x": 6,
+   "y": 46.76,
+   "b": 88,
+   "h": 10.0
+  },
+  {
+   "regel": 4,
+   "scan": 1,
+   "x": 6,
+   "y": 56.76,
+   "b": 88,
+   "h": 10.0
+  },
+  {
+   "regel": 5,
+   "scan": 1,
+   "x": 6,
+   "y": 66.76,
+   "b": 88,
+   "h": 10.0
+  }
+ ],
+ "plekken_stempel": "499e630836c1"
 }

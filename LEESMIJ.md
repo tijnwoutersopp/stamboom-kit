@@ -1,6 +1,6 @@
 # Een stamboom maken met Claude
 
-Met dit pakket maak je een stamboom die klopt en die je familie graag bekijkt: een waaier, een boom, de oude akten, een tijdlijn, een kaart en een verhaal. Je hoeft niet te kunnen programmeren. Eén regel gaat boven alles: **liever een open plek dan een verkeerde voorouder.**
+Met dit pakket maak je een stamboom die klopt en die je familie graag bekijkt: een waaier, een boom, de oude akten (klik op een regel en je ziet hem op het oude papier), een tijdlijn, een kaart en een verhaal met de stamboom ernaast. Wat wij leerden bij het maken van een grote stamboom zit erin: hoe je zoekt, leest, nakijkt en fouten voorkomt. Je hoeft niet te kunnen programmeren. Eén regel gaat boven alles: **liever een open plek dan een verkeerde voorouder.**
 
 ## Wat je nodig hebt
 
@@ -31,6 +31,19 @@ Eerst oefenen? Zeg: "Zet de voorbeeldfamilie klaar." Die is verzonnen.
 7. **Kies samen de eerste vraag.** Bijvoorbeeld: wie waren de ouders van opa? Eén vraag tegelijk.
 8. **Sluit af** met: "Hoe ver zijn we?" Je ziet per tak wat zeker is en wat openstaat.
 
+## Wat zit erin?
+
+| Onderdeel | Waar | Wat je eraan hebt |
+|---|---|---|
+| De app | `sjabloon/app/` | wat de familie ziet, werkt zonder internet |
+| Controles | `sjabloon/gereedschap/` | houden fouten tegen: onmogelijke data, ouders zonder bewijs, vergeten getuigen, levende mensen |
+| Handboeken | `sjabloon/handboek/` | oud schrift, soorten akten, namen, talen, gesprekken met familie, foto's, gevoelige dingen, het verhaal, werken met helpers |
+| Archieven | `sjabloon/archieven/` | waar wat ligt, hoe je er zoekt, waar je op vastloopt, en wat er mag |
+| Lessen | `sjabloon/LESSEN.md` | zeventig dingen die bij ons misgingen of juist werkten, en wat ze nu voorkomt |
+| Voorbeeld | `voorbeeld/` | een verzonnen familie om mee te oefenen |
+
+Je hoeft dit niet te lezen; Claude pakt wat nodig is. Handige zinnen: "Hoe ver zijn we?", "Wat staat er nog open?", "Kijk deze akte na", "Laat de app zien".
+
 ## Wat de labels betekenen
 
 | Label | Wanneer |
@@ -46,11 +59,11 @@ Eerst oefenen? Zeg: "Zet de voorbeeldfamilie klaar." Die is verzonnen.
 - **De app staat op je eigen computer** en opent zonder internet. Online zetten is een aparte keuze, zie `ONLINE.md` in de map van je stamboom.
 - **Wat Claude leest, gaat wel naar Anthropic**, het bedrijf achter Claude.
 - **Zet je eigen stamboom nooit in een openbare map op GitHub.**
-- **Archieven:** toestemming geldt per persoon en per archief. Wat een ander mag, mag jij niet vanzelf.
+- **Archieven:** toestemming geldt per persoon en per archief. Wat een ander mag, mag jij niet vanzelf. Bij de start vraagt Claude het je per archief.
 - **Claude leest oude akten soms verkeerd.** Daarom kijkt altijd een tweede lezer na. Zie je zelf een fout, zeg het: die wordt hersteld en krijgt een vaste controle.
 
 ## Voor wie het pakket onderhoudt
 
-`python gereedschap/proef_controles.py` maakt de voorbeeldfamilie op tientallen manieren stuk en kijkt of elke fout gevonden wordt. `python gereedschap/privacy.py` zoekt of er per ongeluk echte gegevens in het pakket zitten. Draai ze allebei voor elke nieuwe versie.
+`python gereedschap/proef_controles.py` maakt de voorbeeldfamilie op tientallen manieren stuk en kijkt of elke fout gevonden wordt. `python gereedschap/proef_groot.py` probeert de app met ruim duizend verzonnen mensen. `python gereedschap/privacy.py` zoekt of er per ongeluk echte gegevens in het pakket zitten. Draai ze alle drie voor elke nieuwe versie.
 
 Dank aan Wouter van Haaften, van wie ideeën en het zoekhandboek komen: https://github.com/woutervhaaften/family-genealogy-archive-kit. De landsgrenzen op de kaart komen van Natural Earth (publiek domein).

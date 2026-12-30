@@ -25,16 +25,17 @@ def gegevens(s):
     for aid, a in toon.items():
         rollen = {v: r if isinstance(r, str) else [{k: x[k] for k in ('naam', 'persoon', 'leeftijd', 'beroep', 'woonplaats', 'tekent', 'verband') if x.get(k)} for x in r]
                   for v, r in a['rollen'].items()}
-        A[aid] = {k: a[k] for k in ('soort', 'datum', 'gebeurtenis', 'plaats', 'scans', 'kort', 'uitleg', 'tekst') if a.get(k)} | {
+        A[aid] = {k: a[k] for k in ('soort', 'datum', 'gebeurtenis', 'plaats', 'scans', 'kort', 'uitleg', 'tekst', 'plekken') if a.get(k)} | {
             'rollen': rollen, 'kantlijn': '' if a.get('kantlijn') == 'geen' else a.get('kantlijn', ''),
+            'vergissingen': [{k: v[k] for k in ('staat', 'klopt')} for v in a.get('vergissingen') or []],
             'vindplaats': {k: v for k, v in (a.get('vindplaats') or {}).items() if v}}
     H = []
     for n, t in s.verhaal.items():
         h = V.lees(t)
         for d in h['delen']: d.pop('plat', None)
         H.append({'id': n} | h)
-    return {'titel': s.inst.get('titel', 'Onze stamboom'), 'midden': s.inst['midden'], 'personen': P, 'akten': A, 'verhaal': H,
-            'plaatsen': s.plaatsen, 'plekken': {str(n): i for n, i in plekken.items()}}
+    return {'titel': s.inst.get('titel', 'Onze stamboom'), 'gemaakt': datetime.date.today().isoformat(), 'midden': s.inst['midden'], 'personen': P, 'akten': A, 'verhaal': H,
+            'plaatsen': s.plaatsen, 'wereld': s.wereld, 'plekken': {str(n): i for n, i in plekken.items()}}
 
 
 def bouw(s, uit=None):

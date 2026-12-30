@@ -23,9 +23,9 @@ def persoon(map_): _nieuw(map_, 'personen', 'p', leeg_persoon())
 def akte(map_, soort=''):
     if soort not in ROLLEN: print('Kies een soort: ' + ', '.join(ROLLEN)); return 2
     _nieuw(map_, 'akten', 'a', {'soort': soort, 'datum': '', 'gebeurtenis': '', 'plaats': '',
-        'vindplaats': {'archief': '', 'toegang': '', 'inventaris': '', 'blad': '', 'aktenummer': '', 'link': ''},
+        'vindplaats': {'archief': '', 'toegang': '', 'inventaris': '', 'blad': '', 'beeld': '', 'aktenummer': '', 'link': ''},
         'gezien': 'zoeklijst', 'scans': [], 'rollen': {v: 'VUL IN' for v in ROLLEN[soort]} | {'anderen': []}, 'kantlijn': 'VUL IN',
-        'tekst': '', 'kort': '', 'uitleg': '', 'gelezen': None, 'nagekeken': None})
+        'tekst': '', 'kort': '', 'uitleg': '', 'ontbreekt': {}, 'gelezen': None, 'nagekeken': None})
 
 
 def namen(map_, bestand=''):
@@ -63,6 +63,7 @@ def stand(map_):
         for i in open_:
             for r in ('vader', 'moeder'):
                 if r not in {x[0] for x in s.ouders(i)}: print(f'   open: {r} van {volle_naam(s.personen[i])} ({i}): {reden.get((i, r), "nog geen reden opgeschreven")}')
+    if s.wachtrij: print('\nHierna:'); [print(f'   {r.get("wat")}' + (f' ({r["wie"]})' if r.get('wie') else '')) for r in [r for r in s.wachtrij if not r.get('klaar')][:3]]
     a = s.akten.values(); n = sum(bool(x.get('nagekeken')) for x in a)
     print(f'\n{len(s.akten)} akten: {sum(x.get("gezien") == "scan" for x in a)} op de scan gelezen, {n} nagekeken door een ander.')
 
@@ -74,7 +75,15 @@ def opslag(map_):
         n = sum(f.stat().st_size for f in d.rglob('*') if f.is_file()) if d.is_dir() else d.stat().st_size
         tot += n
         if n > 1e6: print(f'{n / 1e9:8.2f} GB  {d.name}')
+    if re.search(r'onedrive|dropbox|icloud|google drive|creative cloud', str(Path(map_).resolve()), re.I): print('LET OP: deze map staat in een cloudmap. Alle scans gaan dan naar die cloud. Verplaats hem liever.')
+    site = sum(f.stat().st_size for f in (Path(map_) / 'site').rglob('*') if f.is_file()) / 1e6; print(f'de app zelf: {site:.1f} MB')
     vrij = shutil.disk_usage(map_).free / 1e9; tot /= 1e9
     s = 'STOP: eerst opruimen of overleggen' if tot > stop or vrij < vrij_min else 'LET OP: bijna vol' if tot > let else 'goed'
+    log = Path(map_) / 'onderzoek/opslag.csv'; nu = datetime.datetime.now()
+    for dagen, naam in ((1, 'een dag'), (7, 'een week')):
+        oud = [r for r in lees_csv(log) if (nu - datetime.datetime.fromisoformat(r['tijd'])).days >= dagen]
+        if oud: print(f'groei in {naam}: {tot - float(oud[-1]["gb"]):+.2f} GB')
+    if not log.exists(): log.write_text('tijd;gb;vrij\n', encoding='utf-8')
+    with open(log, 'a', encoding='utf-8') as f: f.write(f'{nu:%Y-%m-%dT%H:%M:%S};{tot:.3f};{vrij:.0f}\n')
     print(f'samen {tot:.2f} GB (stop bij {stop}), vrij op de schijf {vrij:.0f} GB (minstens {vrij_min}): {s}')
     return 2 if s[0] == 'S' else 0

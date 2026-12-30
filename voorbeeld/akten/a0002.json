@@ -82,7 +82,7 @@
   "anderen": []
  },
  "kantlijn": "Verbeterd: Hofstee in plaats van Hofstede.",
- "tekst": "Hendrik Lindeveld, smid, oud 26 jaren, zoon van Jan Lindeveld, smid, en Berendina Mulderink, en Johanna Hofstede, naaister, oud 22 jaren, dochter van Willem Hofstee, veldwachter, en wijlen Geertruida Vosmeer.",
+ "tekst": "Hendrik Lindeveld, smid, oud 26 jaren, zoon\nvan Jan Lindeveld, smid, en Berendina\nMulderink, en Johanna Hofstede, naaister,\noud 22 jaren, dochter van Willem Hofstee,\nveldwachter, en wijlen Geertruida Vosmeer.",
  "kort": "Hendrik Lindeveld en Johanna Hofstee trouwen.",
  "uitleg": "De smid trouwde met de dochter van de veldwachter. Van allebei was een broer getuige.",
  "gelezen": {
@@ -91,6 +91,51 @@
  },
  "nagekeken": {
   "door": "nakijker",
-  "op": "2026-01-11"
- }
+  "op": "2026-01-11",
+  "stempel": "00ae6c30bff6"
+ },
+ "ontbreekt": {},
+ "plekken": [
+  {
+   "regel": 1,
+   "scan": 1,
+   "x": 6,
+   "y": 26.76,
+   "b": 88,
+   "h": 10.0
+  },
+  {
+   "regel": 2,
+   "scan": 1,
+   "x": 6,
+   "y": 36.76,
+   "b": 88,
+   "h": 10.0
+  },
+  {
+   "regel": 3,
+   "scan": 1,
+   "x": 6,
+   "y": 46.76,
+   "b": 88,
+   "h": 10.0
+  },
+  {
+   "regel": 4,
+   "scan": 1,
+   "x": 6,
+   "y": 56.76,
+   "b": 88,
+   "h": 10.0
+  },
+  {
+   "regel": 5,
+   "scan": 1,
+   "x": 6,
+   "y": 66.76,
+   "b": 88,
+   "h": 10.0
+  }
+ ],
+ "plekken_stempel": "9e43ec6d6986"
 }

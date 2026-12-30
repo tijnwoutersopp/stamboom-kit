@@ -2,13 +2,14 @@
 Elke fout die ooit door de controles glipte, krijgt hier een nieuwe regel."""
 import re, hashlib, difflib, itertools
 from kern import *
-import verhaal as V, werktaal
+import verhaal as V, werktaal, extra
 
 VAK_PERSOON = {'id', 'naam', 'geslacht', 'leeft', 'geboren', 'overleden', 'ouders', 'beroepen', 'leven', 'ook_geschreven', 'portret'}
 VAK_AKTE = {'id', 'soort', 'datum', 'gebeurtenis', 'plaats', 'vindplaats', 'scans', 'gezien', 'rollen', 'kantlijn', 'tekst', 'kort',
-            'uitleg', 'gelezen', 'nagekeken', 'verborgen', 'levenden_nagekeken'}
+            'uitleg', 'gelezen', 'nagekeken', 'verborgen', 'levenden_nagekeken',
+            'ontbreekt', 'plekken', 'plekken_stempel', 'vergissingen'}
 VAK_NAAM = {'naam', 'persoon', 'leeftijd', 'beroep', 'woonplaats', 'tekent', 'verband', 'kind_van'}
-UITKOMST = {'gevonden', 'niet gevonden', 'deels', 'uitgesteld', 'geweigerd'}
+UITKOMST = {'gevonden', 'niet gevonden', 'deels', 'uitgesteld', 'geweigerd', 'storing'}
 HOE = {'heel', 'deels', 'leeg', 'onleesbaar', 'overgeslagen'}
 ZOEKSITES = re.compile(r'openarch|wiewaswie|geneanet|myheritage|ancestry|genealogieonline|familysearch\.org/tree', re.I)
 NU = datetime.date.today().year
@@ -45,7 +46,7 @@ def controleer(s):
     openplek = {(r.get('kind'), r.get('ouder')) for r in s.open if r.get('reden')}
     for pid, p in P.items():
         for k in set(p) - VAK_PERSOON: fout('onbekend-vak', wie(pid), f'het vak "{k}" bestaat niet. Notities horen in onderzoek/notities/{pid}.md')
-        if not isinstance(p.get('naam'), dict): fout('naam', pid, 'de naam ontbreekt')
+        if not volle_naam(p) or volle_naam(p) == 'Naam onbekend': let('naam', pid, 'er is nog geen naam ingevuld')
         if p.get('leeft') not in ('ja', 'nee', 'onbekend'): fout('leeft', wie(pid), 'vul in: ja, nee of onbekend')
         if p.get('geslacht') not in ('man', 'vrouw', 'onbekend'): fout('geslacht', wie(pid), 'vul in: man, vrouw of onbekend')
         g, d = p.get('geboren') or {}, p.get('overleden') or {}
@@ -82,7 +83,7 @@ def controleer(s):
                 if a not in A: fout('akte-weg', wie(pid), f'akte {a} bestaat niet'); continue
                 if A[a].get('soort') in soorten:
                     if not any(n.get('persoon') == pid for v2, n in s.namen_in(A[a]) if v2 == vak): fout('akte-persoon', wie(pid), f'in akte {a} is dit niet de {vak}')
-                    if x.get('datum') and x['datum'] != (A[a].get('gebeurtenis') or A[a].get('datum')):     # de dag van de aangifte is niet de dag zelf
+                    if x.get('datum') and x['datum'] not in [v.get('klopt') for v in A[a].get('vergissingen') or [] if isinstance(v, dict)] and x['datum'] != (A[a].get('gebeurtenis') or A[a].get('datum')):     # de dag van de aangifte is niet de dag zelf
                         fout('datum-anders', wie(pid), f'{veld} {x["datum"]}, maar akte {a} zegt {A[a].get("gebeurtenis") or A[a].get("datum")}')
         for w, stuk in werktaal.treffers(V.STUK.sub(lambda m: m[2] or '', p.get('leven') or '')): fout('werktaal', wie(pid), f'"{w}" hoort niet in een tekst voor de familie: ...{stuk}...')
         for z in V.stukken(p.get('leven') or ''):
@@ -207,8 +208,8 @@ def controleer(s):
                 if bron and mensen and not any(n.get('persoon') in mensen for a in bron for _, n in s.namen_in(a)):
                     fout('bron-noemt-niet', naam, f'de bron bij "{z.strip()[:60]}..." noemt deze mensen niet')
                 if bron:
-                    tekst = ' '.join(str(a.get(k) or '') for a in bron for k in ('datum', 'gebeurtenis', 'tekst', 'uitleg', 'kort', 'kantlijn'))
-                    for y in re.findall(r'\b1[0-9]{3}\b|\b20[0-9]{2}\b', V.STUK.sub(lambda m: m[2] or '', z)):
+                    tekst = ' '.join(str(a.get(k) or '') for a in bron for k in ('datum', 'gebeurtenis', 'tekst', 'uitleg', 'kort', 'kantlijn', 'rollen'))
+                    for y in re.findall(r'\b\d{2,4}\b', V.STUK.sub(lambda m: m[2] or '', z)):
                         if y not in tekst: let('bron-jaar', naam, f'{y} staat in de zin, maar niet in de bron: "{z.strip()[:60]}..."')
 
     # --- onderzoek ---
@@ -232,11 +233,12 @@ def controleer(s):
     elif los: let('stapel', 'scans/', f'{len(los)} nog niet gelezen: {", ".join(los[:3])}')
     for g in hashes.values():
         if len(g) > 1: let('scan-dubbel', 'scans/', f'precies hetzelfde beeld: {", ".join(g)}')
-    return uit
+    extra.controleer(s, fout, let, wie)
+    return extra.uitzonderingen(s, uit)
 
 
 def toon(uit):
     for z, code, plek, t in sorted(uit): print(f'{z:6} [{code}] {plek}: {t}')
     f = sum(u[0] == 'FOUT' for u in uit)
-    print(f'\n{f} fouten, {len(uit) - f} keer let op.' + (' De app wordt niet gemaakt tot de fouten weg zijn.' if f else ' Alles klopt.' if not uit else ''))
+    print(f'\n{f} fouten, {sum(u[0] == "LET OP" for u in uit)} keer let op.' + (' De app wordt niet gemaakt tot de fouten weg zijn.' if f else ' Alles klopt.' if not uit else ''))
     return 1 if f else 0

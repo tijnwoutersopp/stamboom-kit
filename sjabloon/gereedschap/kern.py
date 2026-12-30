@@ -46,7 +46,7 @@ def kaal(t):
     t = ''.join(c for c in unicodedata.normalize('NFD', (t or '').lower()) if not unicodedata.combining(c))
     for a, b in (('ij', 'y'), ('ck', 'k'), ('gh', 'g'), ('ae', 'a'), ('ph', 'f'), ('th', 't'), ('c', 'k'), ('z', 's')):
         t = t.replace(a, b)
-    return re.sub(r'[^a-z ]', '', t)
+    return ' '.join(re.sub(r'[^a-z ]', '', re.sub(r'[\s-]+', ' ', t)).split())
 
 
 def volle_naam(p):
@@ -66,12 +66,15 @@ class Stamboom:
         self.leesfouten = []            # (code, plek, uitleg)
         self.inst = self._json(self.map / 'instellingen.json') or {}
         self.plaatsen = self._json(self.map / 'gegevens/plaatsen.json') or {}
+        w = self.map / 'gegevens/wereld.json'
+        self.wereld = (self._json(w) or {}).get('gebeurtenissen', []) if w.exists() else []
         self.personen = self._map('personen')
         self.akten = self._map('akten')
         self.verhaal = {p.stem: p.read_text(encoding='utf-8') for p in sorted((self.map / 'gegevens/verhaal').glob('*.md'))}
         o = self.map / 'onderzoek'
         self.notities = {p.stem: p.read_text(encoding='utf-8') for p in (o / 'notities').glob('*.md')}
         self.zoeklog, self.afgewezen, self.open = (lees_csv(o / f) for f in ('zoeklog.csv', 'afgewezen.csv', 'open.csv'))
+        self.uitzonderingen, self.vragen, self.lessen, self.wachtrij = (lees_csv(o / f) for f in ('uitzonderingen.csv', 'vragen.csv', 'lessen.csv', 'wachtrij.csv'))
         self.leeslog, self.namen = lees_csv(o / 'leeswerk/leeslog.csv'), lees_csv(o / 'leeswerk/namen.csv')
 
     def _json(self, pad):
@@ -95,6 +98,8 @@ class Stamboom:
             if d is None: continue
             if d.get('id') != pad.stem:
                 self.leesfouten.append(('bestand', pad.name, f'de id in het bestand is "{d.get("id")}", maar moet gelijk zijn aan de bestandsnaam'))
+            if soort == 'personen' and not isinstance(d.get('naam'), dict):
+                self.leesfouten.append(('naam', pad.stem, 'de naam ontbreekt')); d['naam'] = {}
             uit[pad.stem] = d
         return uit
 
