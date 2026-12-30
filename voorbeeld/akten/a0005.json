@@ -1,0 +1,71 @@
+{
+ "id": "a0005",
+ "soort": "overlijden",
+ "datum": "1951-11-21",
+ "gebeurtenis": "1951-11-20",
+ "plaats": "vossenkerk",
+ "vindplaats": {
+  "archief": "Verzonnen Streekarchief",
+  "toegang": "0010",
+  "inventaris": "388",
+  "blad": "",
+  "aktenummer": "71",
+  "link": ""
+ },
+ "gezien": "scan",
+ "scans": [
+  {
+   "bestand": "a0005.svg",
+   "bijschrift": ""
+  }
+ ],
+ "rollen": {
+  "overledene": [
+   {
+    "naam": "Hendrik Lindeveld",
+    "persoon": "p0009",
+    "leeftijd": "65",
+    "beroep": "smid"
+   }
+  ],
+  "vader": [
+   {
+    "naam": "Jan Lindeveld",
+    "persoon": "p0011"
+   }
+  ],
+  "moeder": [
+   {
+    "naam": "Berendina Mulderink",
+    "persoon": "p0012"
+   }
+  ],
+  "partner": [
+   {
+    "naam": "Johanna Hofstee",
+    "persoon": "p0010"
+   }
+  ],
+  "aangevers": [
+   {
+    "naam": "Teunis Bos",
+    "persoon": null,
+    "beroep": "begrafenisondernemer"
+   }
+  ],
+  "anderen": []
+ },
+ "kantlijn": "geen",
+ "tekst": "Hendrik Lindeveld, oud 65 jaar, smid, gehuwd met Johanna Hofstee, zoon van Jan Lindeveld en Berendina Mulderink, is overleden op den twintigsten November 1951.",
+ "kort": "Hendrik Lindeveld overlijdt op 65-jarige leeftijd.",
+ "uitleg": "",
+ "gelezen": {
+  "door": "lezer 1",
+  "op": "2026-01-10"
+ },
+ "nagekeken": {
+  "door": "nakijker",
+  "op": "2026-01-11"
+ },
+ "levenden_nagekeken": true
+}

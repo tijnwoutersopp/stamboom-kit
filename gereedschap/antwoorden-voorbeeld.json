@@ -1,0 +1,14 @@
+{
+ "titel": "Stamboom Lindeveld",
+ "mensen": {
+  "1": [{"voornamen": "Noor", "achternaam": "Lindeveld", "geslacht": "vrouw", "leeft": "ja"}, {"voornamen": "Bram", "achternaam": "Lindeveld", "geslacht": "man", "leeft": "ja"}],
+  "2": {"voornamen": "Pieter", "achternaam": "Lindeveld", "leeft": "ja"},
+  "3": {"voornamen": "Hanna", "achternaam": "Waterman", "leeft": "ja"},
+  "4": {"voornamen": "Gerrit Jan", "achternaam": "Lindeveld", "leeft": "nee", "geboren": "1921-05-02", "overleden": "1994", "beroepen": ["fietsenmaker"]},
+  "7": {"voornamen": "Trijntje", "tussenvoegsel": "de", "achternaam": "Graaf", "leeft": "onbekend", "geboren": "1925"}
+ },
+ "voorrang": 4,
+ "opslag_gb": {"let_op": 5, "stop": 10, "vrij_minstens": 20},
+ "verbruik_week_stop_procent": 60,
+ "kosten": "gratis blijven"
+}

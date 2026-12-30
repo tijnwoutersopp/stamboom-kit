@@ -1,0 +1,45 @@
+{
+ "id": "p0010",
+ "naam": {
+  "voornamen": "Johanna",
+  "tussenvoegsel": "",
+  "achternaam": "Hofstee",
+  "roepnaam": ""
+ },
+ "ook_geschreven": [
+  "Johanna Hofstede"
+ ],
+ "geslacht": "vrouw",
+ "leeft": "nee",
+ "geboren": {
+  "datum": "1889",
+  "plaats": "zandhoeve",
+  "akten": []
+ },
+ "overleden": {
+  "datum": "1960",
+  "plaats": "vossenkerk",
+  "akten": [],
+  "volgens_familie": true
+ },
+ "ouders": {
+  "vader": {
+   "id": "p0013",
+   "label": "bewezen",
+   "akten": [
+    "a0002"
+   ]
+  },
+  "moeder": {
+   "id": "p0014",
+   "label": "bewezen",
+   "akten": [
+    "a0002"
+   ]
+  }
+ },
+ "beroepen": [
+  "naaister"
+ ],
+ "leven": ""
+}

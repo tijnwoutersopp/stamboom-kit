@@ -1,0 +1,26 @@
+{
+ "id": "p0014",
+ "naam": {
+  "voornamen": "Geertruida",
+  "tussenvoegsel": "",
+  "achternaam": "Vosmeer",
+  "roepnaam": ""
+ },
+ "ook_geschreven": [],
+ "geslacht": "vrouw",
+ "leeft": "nee",
+ "geboren": {
+  "datum": "rond 1861",
+  "plaats": "zandhoeve",
+  "akten": []
+ },
+ "overleden": {
+  "datum": "1903",
+  "plaats": "zandhoeve",
+  "akten": [],
+  "volgens_familie": true
+ },
+ "ouders": {},
+ "beroepen": [],
+ "leven": ""
+}

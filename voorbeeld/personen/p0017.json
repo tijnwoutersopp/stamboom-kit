@@ -1,0 +1,25 @@
+{
+ "id": "p0017",
+ "naam": {
+  "voornamen": "Bernhard",
+  "tussenvoegsel": "",
+  "achternaam": "Lindefeldt",
+  "roepnaam": ""
+ },
+ "ook_geschreven": [],
+ "geslacht": "man",
+ "leeft": "nee",
+ "geboren": {
+  "datum": "rond 1780",
+  "plaats": "lindenstein",
+  "akten": []
+ },
+ "overleden": {
+  "datum": "na 1811",
+  "plaats": "",
+  "akten": []
+ },
+ "ouders": {},
+ "beroepen": [],
+ "leven": ""
+}

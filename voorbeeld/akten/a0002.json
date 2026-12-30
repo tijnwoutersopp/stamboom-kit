@@ -1,0 +1,96 @@
+{
+ "id": "a0002",
+ "soort": "huwelijk",
+ "datum": "1912-05-04",
+ "gebeurtenis": "",
+ "plaats": "zandhoeve",
+ "vindplaats": {
+  "archief": "Verzonnen Streekarchief",
+  "toegang": "0010",
+  "inventaris": "207",
+  "blad": "",
+  "aktenummer": "9",
+  "link": ""
+ },
+ "gezien": "scan",
+ "scans": [
+  {
+   "bestand": "a0002.svg",
+   "bijschrift": ""
+  }
+ ],
+ "rollen": {
+  "bruidegom": [
+   {
+    "naam": "Hendrik Lindeveld",
+    "persoon": "p0009",
+    "leeftijd": "26",
+    "beroep": "smid"
+   }
+  ],
+  "bruid": [
+   {
+    "naam": "Johanna Hofstede",
+    "persoon": "p0010",
+    "leeftijd": "22",
+    "beroep": "naaister"
+   }
+  ],
+  "vader_bruidegom": [
+   {
+    "naam": "Jan Lindeveld",
+    "persoon": "p0011",
+    "beroep": "smid"
+   }
+  ],
+  "moeder_bruidegom": [
+   {
+    "naam": "Berendina Mulderink",
+    "persoon": "p0012"
+   }
+  ],
+  "vader_bruid": [
+   {
+    "naam": "Willem Hofstee",
+    "persoon": "p0013",
+    "beroep": "veldwachter"
+   }
+  ],
+  "moeder_bruid": [
+   {
+    "naam": "Geertruida Vosmeer",
+    "persoon": "p0014",
+    "verband": "overleden"
+   }
+  ],
+  "getuigen": [
+   {
+    "naam": "Derk Lindeveld",
+    "persoon": null,
+    "leeftijd": "30",
+    "beroep": "timmerman",
+    "verband": "broer van de bruidegom"
+   },
+   {
+    "naam": "Evert Hofstee",
+    "persoon": null,
+    "leeftijd": "25",
+    "beroep": "klerk",
+    "verband": "broer van de bruid"
+   }
+  ],
+  "anderen": []
+ },
+ "kantlijn": "Verbeterd: Hofstee in plaats van Hofstede.",
+ "tekst": "Hendrik Lindeveld, smid, oud 26 jaren, zoon van Jan Lindeveld, smid, en Berendina Mulderink, en Johanna Hofstede, naaister, oud 22 jaren, dochter van Willem Hofstee, veldwachter, en wijlen Geertruida Vosmeer.",
+ "kort": "Hendrik Lindeveld en Johanna Hofstee trouwen.",
+ "uitleg": "De smid trouwde met de dochter van de veldwachter. Van allebei was een broer getuige.",
+ "gelezen": {
+  "door": "lezer 1",
+  "op": "2026-01-10"
+ },
+ "nagekeken": {
+  "door": "nakijker",
+  "op": "2026-01-11"
+ }
+}

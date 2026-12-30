@@ -1,0 +1,16 @@
+{
+ "titel": "Stamboom Lindeveld",
+ "midden": [
+  "p0001",
+  "p0002"
+ ],
+ "voorrang": "p0005",
+ "hoogstens_ongelezen": 40,
+ "opslag_gb": {
+  "let_op": 5,
+  "stop": 10,
+  "vrij_minstens": 20
+ },
+ "verbruik_week_stop_procent": 60,
+ "kosten": "gratis blijven"
+}

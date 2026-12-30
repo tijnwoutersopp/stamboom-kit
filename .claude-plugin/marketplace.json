@@ -1,0 +1,5 @@
+{
+ "name": "stamboom-kit",
+ "owner": {"name": "Stamboom-kit"},
+ "plugins": [{"name": "stamboom", "source": "./", "description": "Een stamboom maken met Claude, van startvragen tot app."}]
+}

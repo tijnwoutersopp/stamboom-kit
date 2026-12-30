@@ -1,0 +1,37 @@
+{
+ "id": "p0019",
+ "naam": {
+  "voornamen": "Jan",
+  "tussenvoegsel": "",
+  "achternaam": "Lindeveld",
+  "roepnaam": ""
+ },
+ "ook_geschreven": [],
+ "geslacht": "man",
+ "leeft": "nee",
+ "geboren": {
+  "datum": "1883",
+  "plaats": "vossenkerk",
+  "akten": []
+ },
+ "overleden": {
+  "datum": "1884",
+  "plaats": "vossenkerk",
+  "akten": [],
+  "volgens_familie": true
+ },
+ "ouders": {
+  "vader": {
+   "id": "p0011",
+   "label": "familie",
+   "akten": []
+  },
+  "moeder": {
+   "id": "p0012",
+   "label": "familie",
+   "akten": []
+  }
+ },
+ "beroepen": [],
+ "leven": "Jan werd maar een jaar oud."
+}

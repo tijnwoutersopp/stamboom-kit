@@ -1,0 +1,45 @@
+{
+ "id": "p0011",
+ "naam": {
+  "voornamen": "Jan",
+  "tussenvoegsel": "",
+  "achternaam": "Lindeveld",
+  "roepnaam": ""
+ },
+ "ook_geschreven": [],
+ "geslacht": "man",
+ "leeft": "nee",
+ "geboren": {
+  "datum": "1850-02-09",
+  "plaats": "vossenkerk",
+  "akten": [
+   "a0004"
+  ]
+ },
+ "overleden": {
+  "datum": "1919",
+  "plaats": "vossenkerk",
+  "akten": [],
+  "volgens_familie": true
+ },
+ "ouders": {
+  "vader": {
+   "id": "p0015",
+   "label": "waarschijnlijk",
+   "akten": [
+    "a0004"
+   ]
+  },
+  "moeder": {
+   "id": "p0016",
+   "label": "waarschijnlijk",
+   "akten": [
+    "a0004"
+   ]
+  }
+ },
+ "beroepen": [
+  "smid"
+ ],
+ "leven": ""
+}

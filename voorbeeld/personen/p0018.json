@@ -1,0 +1,25 @@
+{
+ "id": "p0018",
+ "naam": {
+  "voornamen": "Anna",
+  "tussenvoegsel": "",
+  "achternaam": "Schürmann",
+  "roepnaam": ""
+ },
+ "ook_geschreven": [],
+ "geslacht": "vrouw",
+ "leeft": "nee",
+ "geboren": {
+  "datum": "rond 1785",
+  "plaats": "lindenstein",
+  "akten": []
+ },
+ "overleden": {
+  "datum": "na 1811",
+  "plaats": "",
+  "akten": []
+ },
+ "ouders": {},
+ "beroepen": [],
+ "leven": ""
+}

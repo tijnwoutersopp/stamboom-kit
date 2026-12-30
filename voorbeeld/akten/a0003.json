@@ -1,0 +1,65 @@
+{
+ "id": "a0003",
+ "soort": "doop",
+ "datum": "1811-06-23",
+ "gebeurtenis": "",
+ "plaats": "lindenstein",
+ "vindplaats": {
+  "archief": "Verzonnen Kerkarchief Lindenstein",
+  "toegang": "",
+  "inventaris": "Dopen 1790-1815",
+  "blad": "44",
+  "aktenummer": "",
+  "link": ""
+ },
+ "gezien": "scan",
+ "scans": [
+  {
+   "bestand": "a0003.svg",
+   "bijschrift": ""
+  }
+ ],
+ "rollen": {
+  "kind": [
+   {
+    "naam": "Henricus",
+    "persoon": "p0015"
+   }
+  ],
+  "vader": [
+   {
+    "naam": "Bernhard Lindefeldt",
+    "persoon": "p0017"
+   }
+  ],
+  "moeder": [
+   {
+    "naam": "Anna Schürmann",
+    "persoon": "p0018"
+   }
+  ],
+  "peters_en_meters": [
+   {
+    "naam": "Henricus Schürmann",
+    "persoon": null
+   },
+   {
+    "naam": "Gesina Lindefeldt",
+    "persoon": null
+   }
+  ],
+  "anderen": []
+ },
+ "kantlijn": "geen",
+ "tekst": "23 Junii baptizatus est Henricus, filius legitimus Bernhardi Lindefeldt et Annae Schürmann. Patrini: Henricus Schürmann et Gesina Lindefeldt.",
+ "kort": "Henricus wordt gedoopt in Lindenstein.",
+ "uitleg": "Zijn peter Henricus Schürmann droeg dezelfde voornaam.",
+ "gelezen": {
+  "door": "lezer 1",
+  "op": "2026-01-10"
+ },
+ "nagekeken": {
+  "door": "nakijker",
+  "op": "2026-01-11"
+ }
+}

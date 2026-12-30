@@ -1,0 +1,81 @@
+{
+ "id": "a0001",
+ "soort": "geboorte",
+ "datum": "1886-03-15",
+ "gebeurtenis": "1886-03-14",
+ "plaats": "vossenkerk",
+ "vindplaats": {
+  "archief": "Verzonnen Streekarchief",
+  "toegang": "0010",
+  "inventaris": "114",
+  "blad": "",
+  "aktenummer": "23",
+  "link": ""
+ },
+ "gezien": "scan",
+ "scans": [
+  {
+   "bestand": "a0001.svg",
+   "bijschrift": ""
+  }
+ ],
+ "rollen": {
+  "kind": [
+   {
+    "naam": "Hendrik",
+    "persoon": "p0009"
+   }
+  ],
+  "vader": [
+   {
+    "naam": "Jan Lindeveld",
+    "persoon": "p0011",
+    "leeftijd": "36",
+    "beroep": "smid",
+    "woonplaats": "Vossenkerk",
+    "tekent": "ja"
+   }
+  ],
+  "moeder": [
+   {
+    "naam": "Berendina Mulderink",
+    "persoon": "p0012"
+   }
+  ],
+  "aangever": [
+   {
+    "naam": "Jan Lindeveld",
+    "persoon": "p0011",
+    "leeftijd": "36",
+    "beroep": "smid"
+   }
+  ],
+  "getuigen": [
+   {
+    "naam": "Derk Mulderink",
+    "persoon": null,
+    "leeftijd": "41",
+    "beroep": "bakker"
+   },
+   {
+    "naam": "Arend Bos",
+    "persoon": null,
+    "leeftijd": "58",
+    "beroep": "veldwachter"
+   }
+  ],
+  "anderen": []
+ },
+ "kantlijn": "geen",
+ "tekst": "Heden den vijftienden Maart 1886 verscheen Jan Lindeveld, oud zes en dertig jaren, smid, en verklaarde dat op den veertienden dezer is geboren een kind van het mannelijk geslacht, genaamd Hendrik, uit zijne huisvrouw Berendina Mulderink. Getuigen: Derk Mulderink, bakker, en Arend Bos, veldwachter.",
+ "kort": "Hendrik wordt geboren, als zoon van een smid.",
+ "uitleg": "Jan Lindeveld kwam een dag na de geboorte aangifte doen. Bakker Derk Mulderink ging mee als getuige.",
+ "gelezen": {
+  "door": "lezer 1",
+  "op": "2026-01-10"
+ },
+ "nagekeken": {
+  "door": "nakijker",
+  "op": "2026-01-11"
+ }
+}

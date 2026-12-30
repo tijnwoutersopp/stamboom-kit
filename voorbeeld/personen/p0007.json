@@ -1,0 +1,28 @@
+{
+ "id": "p0007",
+ "naam": {
+  "voornamen": "Klaas",
+  "tussenvoegsel": "",
+  "achternaam": "Waterman",
+  "roepnaam": ""
+ },
+ "ook_geschreven": [],
+ "geslacht": "man",
+ "leeft": "nee",
+ "geboren": {
+  "datum": "1919",
+  "plaats": "oosterplas",
+  "akten": []
+ },
+ "overleden": {
+  "datum": "1988",
+  "plaats": "oosterplas",
+  "akten": [],
+  "volgens_familie": true
+ },
+ "ouders": {},
+ "beroepen": [
+  "schipper"
+ ],
+ "leven": ""
+}

@@ -1,0 +1,39 @@
+{
+ "id": "p0005",
+ "naam": {
+  "voornamen": "Gerrit Jan",
+  "tussenvoegsel": "",
+  "achternaam": "Lindeveld",
+  "roepnaam": "Gert"
+ },
+ "ook_geschreven": [],
+ "geslacht": "man",
+ "leeft": "nee",
+ "geboren": {
+  "datum": "1921-05-02",
+  "plaats": "vossenkerk",
+  "akten": []
+ },
+ "overleden": {
+  "datum": "1994",
+  "plaats": "vossenkerk",
+  "akten": [],
+  "volgens_familie": true
+ },
+ "ouders": {
+  "vader": {
+   "id": "p0009",
+   "label": "familie",
+   "akten": []
+  },
+  "moeder": {
+   "id": "p0010",
+   "label": "familie",
+   "akten": []
+  }
+ },
+ "beroepen": [
+  "fietsenmaker"
+ ],
+ "leven": "Gerrit Jan had een fietsenwinkel aan de brug. Op zaterdag stond hij tot laat in de werkplaats."
+}

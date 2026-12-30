@@ -1,0 +1,28 @@
+{
+ "id": "p0003",
+ "naam": {
+  "voornamen": "Pieter",
+  "tussenvoegsel": "",
+  "achternaam": "Lindeveld",
+  "roepnaam": ""
+ },
+ "ook_geschreven": [],
+ "geslacht": "man",
+ "leeft": "ja",
+ "geboren": {},
+ "overleden": {},
+ "ouders": {
+  "vader": {
+   "id": "p0005",
+   "label": "familie",
+   "akten": []
+  },
+  "moeder": {
+   "id": "p0006",
+   "label": "familie",
+   "akten": []
+  }
+ },
+ "beroepen": [],
+ "leven": ""
+}

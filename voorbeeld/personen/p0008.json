@@ -1,0 +1,26 @@
+{
+ "id": "p0008",
+ "naam": {
+  "voornamen": "Trijntje",
+  "tussenvoegsel": "de",
+  "achternaam": "Graaf",
+  "roepnaam": ""
+ },
+ "ook_geschreven": [],
+ "geslacht": "vrouw",
+ "leeft": "nee",
+ "geboren": {
+  "datum": "1925",
+  "plaats": "oosterplas",
+  "akten": []
+ },
+ "overleden": {
+  "datum": "2009",
+  "plaats": "oosterplas",
+  "akten": [],
+  "volgens_familie": true
+ },
+ "ouders": {},
+ "beroepen": [],
+ "leven": ""
+}

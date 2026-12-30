@@ -1,0 +1,56 @@
+{
+ "id": "a0004",
+ "soort": "geboorte",
+ "datum": "1850-02-10",
+ "gebeurtenis": "1850-02-09",
+ "plaats": "vossenkerk",
+ "vindplaats": {
+  "archief": "Verzonnen Streekarchief",
+  "toegang": "0010",
+  "inventaris": "78",
+  "blad": "",
+  "aktenummer": "6",
+  "link": ""
+ },
+ "gezien": "zoeklijst",
+ "scans": [],
+ "rollen": {
+  "kind": [
+   {
+    "naam": "Jan",
+    "persoon": "p0011"
+   }
+  ],
+  "vader": [
+   {
+    "naam": "Hendrik Lindeveld",
+    "persoon": "p0015",
+    "leeftijd": "38",
+    "beroep": "smidsknecht"
+   }
+  ],
+  "moeder": [
+   {
+    "naam": "Fenna Koster",
+    "persoon": "p0016"
+   }
+  ],
+  "aangever": [
+   {
+    "naam": "Hendrik Lindeveld",
+    "persoon": "p0015"
+   }
+  ],
+  "getuigen": "niet genoemd",
+  "anderen": []
+ },
+ "kantlijn": "geen",
+ "tekst": "",
+ "kort": "Jan wordt geboren, als zoon van een smidsknecht.",
+ "uitleg": "",
+ "gelezen": {
+  "door": "lezer 1",
+  "op": "2026-01-10"
+ },
+ "nagekeken": null
+}

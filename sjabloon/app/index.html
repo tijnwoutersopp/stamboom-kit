@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Stamboom</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="stijl.css">
+</head>
+<body>
+<header>
+  <a class="pil" href="#waaier" id="titel"></a>
+  <div class="pil zoek"><input id="zoek" type="search" placeholder="Zoek een naam" aria-label="Zoek een naam of plaats" autocomplete="off"><div id="gevonden" class="pil" hidden></div></div>
+  <div class="pil" id="takken" role="group" aria-label="Kies een of meer takken"></div>
+</header>
+<main id="scherm" tabindex="-1"></main>
+<nav class="pil" id="menu" aria-label="Onderdelen"></nav>
+<div class="pil" id="balk"></div>
+<aside id="paneel" aria-label="Over deze persoon" hidden></aside>
+<div id="akte" role="dialog" aria-label="Akte" hidden></div>
+<script src="kaart.js"></script>
+<script src="gegevens.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

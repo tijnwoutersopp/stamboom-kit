@@ -1,0 +1,28 @@
+{
+ "id": "p0001",
+ "naam": {
+  "voornamen": "Noor",
+  "tussenvoegsel": "",
+  "achternaam": "Lindeveld",
+  "roepnaam": ""
+ },
+ "ook_geschreven": [],
+ "geslacht": "vrouw",
+ "leeft": "ja",
+ "geboren": {},
+ "overleden": {},
+ "ouders": {
+  "vader": {
+   "id": "p0003",
+   "label": "familie",
+   "akten": []
+  },
+  "moeder": {
+   "id": "p0004",
+   "label": "familie",
+   "akten": []
+  }
+ },
+ "beroepen": [],
+ "leven": ""
+}

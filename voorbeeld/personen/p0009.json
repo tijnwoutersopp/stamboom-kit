@@ -1,0 +1,48 @@
+{
+ "id": "p0009",
+ "naam": {
+  "voornamen": "Hendrik",
+  "tussenvoegsel": "",
+  "achternaam": "Lindeveld",
+  "roepnaam": ""
+ },
+ "ook_geschreven": [],
+ "geslacht": "man",
+ "leeft": "nee",
+ "geboren": {
+  "datum": "1886-03-14",
+  "plaats": "vossenkerk",
+  "akten": [
+   "a0001"
+  ]
+ },
+ "overleden": {
+  "datum": "1951-11-20",
+  "plaats": "vossenkerk",
+  "akten": [
+   "a0005"
+  ]
+ },
+ "ouders": {
+  "vader": {
+   "id": "p0011",
+   "label": "bewezen",
+   "akten": [
+    "a0001",
+    "a0002"
+   ]
+  },
+  "moeder": {
+   "id": "p0012",
+   "label": "bewezen",
+   "akten": [
+    "a0001",
+    "a0002"
+   ]
+  }
+ },
+ "beroepen": [
+  "smid"
+ ],
+ "leven": "Hendrik was de jongste zoon van een smid en nam de smederij over.[[a0002]] Hij trouwde in 1912 met [Johanna](p0010)."
+}

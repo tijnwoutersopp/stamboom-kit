@@ -1,0 +1,281 @@
+# Zoekhandboek: archieven, kranten en zoekmanieren
+
+Letterlijk overgenomen (hoofdstuk 1, 2 en 4, in het Engels) uit "Family Genealogy Archive Kit" van Wouter van Haaften,
+https://github.com/woutervhaaften/family-genealogy-archive-kit, versie 0ae2208 van 30 december 2026, met zijn toestemming.
+
+**Lees dit als naslag, niet als regel.** Bij verschil gaan AFSPRAKEN.md en archieven/ van de stamboom zelf voor. In het bijzonder:
+geen onderzoek naar levende mensen, geen weigering of robotcontrole omzeilen, en niets ophalen zolang er een stapel ongelezen scans ligt.
+Zoekadressen en grenzen van sites kunnen veranderd zijn: probeer eerst een vraag waarvan je het antwoord kent.
+
+---
+
+## 1. Open Archival & Press API Taxonomy ("Zero-429" Operating Ecosystem)
+
+"Zero-429" is an operating goal achieved by polite pacing, single-queue serialization per host, local raw-byte caching, and immediate pivoting when a national portal throttles.
+
+### Common Request & Caching Discipline
+- **Pacing & queueing:** Default to 1 outstanding request per service across the entire project, spaced `1–2 s` apart (`2–5 s` for large scans or national-library endpoints). Share one rate-limiter across host aliases.
+- **Encoding:** Pass every parameter separately to a URL encoder once; escape search-language literals (CQL/Solr) before URL-encoding. Preserve leading zeros, diacritics, case-sensitive IDs, and repeated parameters (`fl[]`).
+- **Provenance logging:** Persist query, UTC timestamp, HTTP status, effective URL, cursor, reported total, inspected count, record ID, custodian, reference, leaf/page, rights, and file SHA-256. Redact any API keys or signed query strings before saving.
+- **Validation on HTTP 200:** Always verify content type, XML/JSON diagnostics, and expected record fields — many archives return `200 OK` with an empty JavaScript shell, search form, or placeholder graphic.
+
+### 1.1 OpenArchieven 1.1 API → Holding Institution Resolution
+Use **one surname (or spelling variant) + one archive code** per query; filter spouse, town, occupation, and date windows locally. Putting two surnames or a city name inside `name=` drops recall. Note the parameter name shift between `search.json` (`archive_code=`) and `show.json` (`archive=`).
+
+- **Systematic Dutch Vowel-Shift Phonetic Expansion:** When an exact-surname civil or pre-1811 sweep hits a brick wall, systematically expand single-surname queries across historical Dutch vowel and consonant shifts — especially **`a↔e`**, **`ij↔y↔ei`**, **`oe↔u`**, and **`c↔k`** (plus doubled vowels/consonants and `s↔z` / `d↔t`). Nineteenth- and eighteenth-century clerks frequently transcribed regional pronunciation literally; a single `a↔e` vowel shift in a provincial archive routinely unlocks corroborating marriage and death acts that exact-spelling searches miss completely.
+
+```text
+GET https://api.openarch.nl/1.1/stats/archives.json?lang=nl
+GET https://api.openarch.nl/1.1/records/search.json?name={surname}&archive_code={code}&lang=nl&number_show=100&start=0
+GET https://api.openarch.nl/1.1/records/show.json?archive={code}&identifier={record_id}&lang=nl
+```
+
+- **Pagination & deduplication:** `number_show` max is `100` (default `10`). Always compare `response.number_found` against fetched rows and advance `start` by the **raw returned row count before deduplicating** by `(archive_code, identifier)` so multi-person hits on the same act are fetched once.
+- **Archive codes:** Verify against `stats/archives.json` (e.g., `hga` Den Haag, `saa` Amsterdam, `srt` Rotterdam, `nha` Noord-Holland, `gld` Gelderland, `hua` Utrecht, `frl` AlleFriezen/Tresoar, `rad` Dordrecht, `hco` Collectie Overijssel, `haw` Westland, `bhi` BHIC Brabant). Codes are not always obvious (e.g., Nationaal Archief uses `ghn`, not `na`).
+- **A2A JSON parsing:** Normalize singletons to arrays (`Person`, `Event`, `RelationEP`, `Source`). Join `Person.@pid` and `Event.@eid` through `RelationEP.PersonKeyRef` / `EventKeyRef` and read `RelationType`. Never assign parents by array position.
+- **Resolving to the holding institution:** Prefer `Source.SourceDigitalOriginal` for the persistent record link and keep `SourceAvailableScans.Scan[].UriViewer` / `Uri` separate. When `SourceDigitalOriginal` is absent, test only verified institutional templates (where `{compact}` is the GUID stripped of hyphens/braces) and confirm the destination actually displays the cited act:
+
+| Archive Code | Institutional Permalink Pattern |
+|---|---|
+| `hga` / `nha` / `srt` | `https://hdl.handle.net/21.12124/{compact}` · `21.12102/{compact}` · `21.12133/{compact}` |
+| `gld` | `https://permalink.geldersarchief.nl/{compact}` |
+| `hua` | `https://hetutrechtsarchief.nl/collectie/{compact}` |
+| `saa` | `https://archief.amsterdam/indexen/deeds/{id}` |
+| `haw` | `https://historischarchiefwestland-bronnen.nl/voorouders/deeds/{id}` |
+
+- **Label hygiene:** Strip `(via OpenArchieven)` and domain variants from `repository` labels; if that leaves an empty or generic string, resolve the true custodian from `SourceReference` before accepting the record.
+
+### 1.2 KB Delpher JSRU & `resolver.kb.nl` (Articles + Full Books)
+```text
+GET https://jsru.kb.nl/sru/sru?operation=explain&version=1.2
+GET https://jsru.kb.nl/sru/sru?operation=searchRetrieve&version=1.2&x-collection=DDD_artikel&startRecord=1&maximumRecords=8&query={CQL}
+GET https://resolver.kb.nl/resolve?urn={URN}
+```
+
+- **Single-Quoted-Phrase CQL Rule (`≥ 1.9 s` pacing) & Periodicals (`DTS_document`):** Positive-control testing proved `jsru.kb.nl` reliably returns verbatim `:ocr` hits for **single quoted phrases** (e.g., `"kapitein <surname>"`, `"stoomgemaal <name>"`), whereas unquoted multi-word terms **and** `AND` between multiple quoted phrases silently return `0` hits! Always validate CQL syntax with a known positive control before batching. For **Delpher Periodicals**, query **`x-collection=DTS_document`** (NOT `DPO` or `DPO_artikel`!). Combining single quoted phrases with a **`≥ 1.9 s` shared rate limiter** achieved **zero HTTP `429`s across 2,800+ consecutive calls**.
+- **SRU parsing:** Disable external XML entities, bind `srw` to `http://www.loc.gov/zing/srw/`, inspect diagnostics first, and advance via `nextRecordPosition` (or `startRecord + actual_count`).
+- **Articles vs pages:** Article URNs end in `:mpeg21:a{digits}` (append `:ocr` once for verbatim OCR); page URNs end in `:p{digits}` and are required to verify column layout and adjacent notices.
+- **Full-book DIDL OCR:** Resolve `https://resolver.kb.nl/resolve?urn={book_urn}:mpeg21` (do **not** append `:didl`, which returns 404). Walk `Item/Component/Resource` in manifest order to collect `{book_urn}:{NNNNN}:ocr` alongside `:alto` and `:image` siblings. Never synthesize continuous page ranges; log expected, retrieved, blank, and unreadable pages.
+- **The 429 trap & immediate pivot:** Parallel bursts (even 8 simultaneous calls) trigger HTTP `429` with `Retry-After` delays of `2,500–3,300 s` (42–55 minutes) — longer than an entire worker run. Persist the cursor, honor `notBefore`, and pivot immediately to regional newspaper banks, DDB, parliamentary SRU, or local scan paleography.
+
+### 1.3 Regional Dutch Newspaper Banks & Crop URLs
+Regional newspaper banks frequently hold small-town notices, local council minutes, shipping lists, and jubilees missing from national portals:
+
+| Host | Example Issue Route | High-Yield Scope |
+|---|---|---|
+| `nha.courant.nu` | `/issue/WBH/1878-08-23/edition/null/page/1` | Haarlem, Kennemerland, coastal trades |
+| `leiden.courant.nu` | `/issue/NLC/1931-11-20/edition/0/page/7` | Leiden, academic & Zuid-Holland press |
+| `schiedam.courant.nu` | `/issue/RD/1966-09-03/edition/0/page/2` | Schiedam, Maas/Rotterdam shipping & civic life |
+| `kranten.archiefalkmaar.nl` | `/issue/ACO/1845-10-20/edition/null/page/2` | Alkmaar, Noordhollandsch Kanaal shipping |
+| `archiefeemland.courant.nu` | `/issue/DEB/1907-09-21/edition/0/page/3` | Amersfoort & Eemland notices |
+| `dekrantvantoen.nl` | Manual public viewer (`robots.txt` disallows automated search) | *Leeuwarder Courant*, Friesland/Groningen/Drenthe |
+
+- **Access check first:** Regional viewer hosts may return `403` on automated/robots checks (`dekrantvantoen.nl` explicitly disallows automated search in `robots.txt`). Respect those boundaries; use permitted manual viewing or authorized exports when automation is blocked.
+- **Preserving crops:** Keep literal `null` or `0` edition segments verbatim. When using a permitted viewer crop or IIIF region (`{service}/{x},{y},{w},{h}/{w},/0/default.jpg`) or local Pillow crop, **always retain the uncut full page and column masthead** alongside the clipping. A crop is a derivative, not an independent source.
+
+### 1.4 DDB *Deutsches Zeitungsportal* & METS XML Inner-Page Extraction (`zeitpunkt.nrw`)
+**The Front-Page Masthead Trap:** The DDB newspaper API returns a `thumbnail` field that consistently points to **page 1 (the front-page masthead)** — NOT the inner page where the search match occurred. Never download the DDB thumbnail as proof of an inner-page notice!
+
+1. **Search the DDB Solr index:**
+   ```text
+   GET https://api.deutsche-digitale-bibliothek.de/search/index/newspaper-issues/select?wt=json&q=plainpagefulltext:"{term1}"+AND+plainpagefulltext:"{term2}"&rows=10&start=0
+   ```
+   Replay an exact hit with `q=id:"{complete_DDB_FULLTEXT_id}"`. Retain `paper_title`, `publication_date`, `zdb_id`, `provider`, `pagenumber`, `pagename`, `plainpagefulltext`, and `preview_reference` (which points to ALTO XML). Note: direct DDB item-source routes can return `403`; resolve via the holding library instead.
+2. **Fetch the issue METS XML from the holding library (`zeitpunkt.nrw`):**
+   ```text
+   GET https://zeitpunkt.nrw/oai?verb=GetRecord&metadataPrefix=mets&identifier={issue_id}
+   ```
+   (Or discover the METS link via `seeAlso` in `https://zeitpunkt.nrw/i3f/v20/{issue_id}/manifest`.)
+3. **Join ALTO + Image on the exact physical division:**
+   - Bind `mets` (`http://www.loc.gov/METS/`) and `xlink` (`http://www.w3.org/1999/xlink`).
+   - Index `mets:fileSec/mets:fileGrp/mets:file` by `@ID`, capturing `@USE` and `mets:FLocat/@xlink:href`.
+   - Walk `mets:structMap[@TYPE="PHYSICAL"]` page divisions (`div`), joining each division's `fptr/@FILEID` to the file map.
+   - Match the ALTO ID or verify the target phrase inside the candidate page's ALTO `String/@CONTENT` (checking Fraktur OCR variants and hyphenation).
+4. **Extract the exact inner page:** Use the `IMG_DEFAULT` / `IMG_MAX` file from that **same physical division** (or its IIIF service `https://zeitpunkt.nrw/i3f/v20/{page_id}/full/2000,/0/default.jpg`) and cite the exact viewer permalink `https://zeitpunkt.nrw/{library}/periodical/pageview/{page_id}` (preserving the true library code such as `ulbd`, `ulbbn`, `ulbms`). Never guess page IDs by adding an offset to the issue ID. Keep per-request OAI-METS timeouts bounded (`zeitpunkt.nrw` intermittently times out on individual issues); log timed-out issues as `deferred` and retry cleanly in the next wave for zero front-page masthead errors.
+
+### 1.5 Memorix, Stadsarchief Amsterdam, RCE Beeldbank & IIIF
+- **Stadsarchief Amsterdam Memorix API (`archief.amsterdam` / Memorix JSON):** Very high-ROI zero-429 endpoint for high-resolution institutional photography, postwar architecture, street-address views, and civic/university event archives. **Group-photo provenance guardrail:** never auto-crop an unlabelled group photograph (e.g., a university dinner, council session, or street scene) into a solo ancestor portrait — retain it uncropped as a group archival artifact unless an explicit key identifies each sitter.
+- **RCE Beeldbank (`beeldbank.cultureelerfgoed.nl` / Memorix):** High-ROI monument and heritage photography API (CC BY-SA 4.0 and Public Domain exterior/interior architectural views, pumping stations, farmsteads, churches). Filter out cadastral sheets to surface crisp monument photography cleanly; direct RCE assets resolve at `https://images.memorix.nl/rce/thumb/1600x1600/{asset_uuid}.jpg` and `/download/fullsize/{asset_uuid}.jpg` (cite the RCE catalogue permalink and check reuse rights separately).
+- **General Mediabank API:** `https://webservices.memorix.nl/mediabank/media?q={term}&format=json&rows=10` (requires an authorized tenant `apiKey` where enforced; never scrape keys from viewer code or log credentialed URLs). Always distinguish record UUID from asset UUID, and verify province/street for identically named towns.
+- **IIIF manifests:** Presentation 2 follows `sequences[].canvases[].images[].resource`; Presentation 3 follows `items[] → items[] → items[].body`. Inspect `{service}/info.json` before requesting `{service}/{region}/{size}/{rotation}/{quality}.{format}` (Image 2 uses `full`, Image 3 uses `max`). Rescale ALTO bounding boxes to native image dimensions before cropping.
+
+### 1.6 Parliamentary & Government SRU (`repository.overheid.nl/sru`)
+```text
+GET https://repository.overheid.nl/sru?operation=searchRetrieve&version=1.2&startRecord=1&maximumRecords=10&query={CQL}
+```
+- **Staten-Generaal Digitaal (1815–1995):** `c.product-area==sgd AND cql.textAndIndexes="{term}"` (narrow with `AND dt.type="Handelingen"` or `AND dt.type="Kamerstuk"` after verifying vocabulary).
+- **Official publications (*Tweede Kamer* proceedings, *Staatscourant*, *Staatsblad*, royal/government PDFs):** `c.product-area==officielepublicaties AND dt.identifier=kst-*` (or `stb-*` for *Staatsblad*; avoid `dt.type="Staatsblad"`, which returns zero because records often carry `type=AMvB`). Note that digitized *Staatscourant* in `officielepublicaties` starts around **~1995**; historical 19th-century state tenders (*aanbestedingen*), concessions, and royal decrees live in **Delpher `DDD_artikel`**! Proven reliable zero-429 source for modern institutional PDFs.
+- **Evidence extraction:** Capture `identifier`, `title`, `vergaderjaar`, `dossiernummer`, `ondernummer`, `startpagina`, `eindpagina`, and `preferredUrl`. Follow advertised PDF/manifest URLs in `enrichedData`/`itemUrl` rather than coordinate-only XML files. Note that a parliamentary proposal or tender bill does not by itself prove a contract was awarded.
+
+### 1.7 Linked Data, Museum Catalogues, Academic Repositories & International Open APIs
+- **RKD Knowledge Graph (SPARQL):** `https://data.rkd.nl/sparql` can return `404`; query the Triply endpoint with `Accept: application/sparql-results+json`:
+  ```text
+  https://api.rkd.triply.cc/datasets/rkd/RKD-Knowledge-Graph/services/SPARQL/sparql
+  ```
+  **URI-first lookup rule:** Never run unindexed `FILTER(CONTAINS(...))` full-graph text scans on Triply SPARQL — they reliably time out. Resolve or start from a known `/artists/`, `/archives/`, `/collections/`, or `/images/` URI first, then traverse triples with `ORDER BY` + `LIMIT`/`OFFSET`, and verify the exact role (lender, dealer, restorer, owner).
+- **Rijksmuseum Open Collection API:** `https://data.rijksmuseum.nl/search/collection?objectNumber={inv}` (paginate via `next.id` verbatim including `pageToken`; resolve persistent IDs for provenance and acquisition notes; excludes library/archival records). Very high-ROI zero-429 source with clean Public Domain Mark 1.0 metadata for heritage prints, bridges, dredgers, townscapes, and portraits.
+- **Rijksmuseum van Oudheden (RMO):** Use the official `https://www.rmo.nl/collectie/collectiezoeker/` (legacy `collectie.rmo.nl` may fail DNS); cite printed catalogue volume, page, entry, and inventory number.
+- **Wageningen University eDepot (`edepot.wur.nl`):** High-ROI, zero-429 open-access repository for full-text Dutch agricultural, forestry, wildlife, and natural-science monographs and institutional PDFs. Ideal for 20th-century researchers, biologists, and technical specialists whose original full-text books and chapters are downloadable with complete bibliographic provenance.
+- **Nationaal Archief Inventory PDFs & Anefo Handles:** Download official collection inventory PDFs (by *toegangsnummer*) to map colonial, maritime, diplomatic, or overseas family papers (letter books, cashbooks, correspondence) down to exact inventory numbers before requesting physical reading-room boxes or digitization. For CC0 postwar press photography (Anefo), resolve directly from Nationaal Archief as a reliable primary-custodian alternative when Wikimedia Commons throttles original-file downloads — note that raw `hdl.handle.net` fetches return HTML viewer pages rather than raw JPEGs, so extract the image via NA's IIIF/Memorix resolver endpoint.
+- **Crossref (`api.crossref.org/works`) & OpenAlex (`api.openalex.org/works`) DOI APIs:** Open, structured JSON endpoints for reconstructing exact bibliographic citations, DOIs, co-authors, journals, and publication timelines for 19th- and 20th-century academic or scientific relatives. Retain verified DOI metadata cleanly even when a downstream publisher PDF is paywalled or returns `503`.
+- **Leiden University KITLV Digital Collections (Islandora Solr + IIIF Presentation 3):** High-ROI Public Domain Mark 1.0 repository for colonial, maritime, and overseas heritage photography and maps with clean institutional permalinks. Enforce **`10 s` crawl delay** per `robots.txt` when querying Islandora Solr / IIIF manifests.
+- **Maritime, Cultural & Scholarly Open APIs:** Expand specialist tracks cleanly across **Maritiem Digitaal / *Het Scheepvaartmuseum*** catalog, **UvA *Album Academicum*** (professorial/doctoral biographies), **RKDartists**, **Joods Monument**, **Zeeuws Archief**, **BHIC**, **Regionaal Archief Dordrecht Beeldbank** (CC BY-SA 4.0 photographs — always check per-collection private-copyright carve-outs), and **UK National Archives / 1841–1861 Census** for cross-border verification.
+- **MAS Antwerpen / Europeana (CC0):** Verified open-access historical vessel, steamship, and maritime collection imagery.
+- **Het Nieuwe Instituut / BONAS:** Authoritative Dutch architectural oeuvre catalogues and building inventories for 19th/20th-century architects and urban planners.
+- **Heidelberg Digital Library (`digi.ub.uni-heidelberg.de`):** Auction and art journals (*Der Cicerone*, *Kunst und Künstler*) expose IIIF manifests at `https://digi.ub.uni-heidelberg.de/diglit/iiif/{volume}/manifest.json` plus `seeAlso`/OCR links; cite DOI, sale date, lot, and plate.
+- **Internet Archive:** Metadata search via `https://archive.org/advancedsearch.php?q={query}&fl[]=identifier&fl[]=title&sort[]=identifier+asc&rows=25&page=1&output=json` (split large queries by year). For full-text inside a book, read `https://archive.org/metadata/{id}` → locate public `_djvu.txt` / `_djvu.xml` via `https://archive.org/download/{id}/{file}` and verify on `https://archive.org/details/{id}/page/n{leaf}`.
+- **UK National Archives Discovery:** Documented route is `https://discovery.nationalarchives.gov.uk/API/search/v1/records?sps.searchQuery={term}&sps.page=1&sps.resultsPageSize=15` (revalidate before batching; returns `503` during outages; partition before the 10,000-result window). A catalogue hit gives a file reference, not the document's contents.
+- **The Gazette (UK):** `https://www.thegazette.co.uk/all-notices/notice/data.json?text={phrase}&results-page=1&results-page-size=10`; follow `@rel=next` and search both company and personal names for consular posts, insolvencies, and dissolved partnerships.
+- **Wikimedia Commons:** `https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrnamespace=6&gsrsearch={place}&gsrlimit=6&prop=imageinfo&iiprop=url|size|mime|extmetadata&iiurlwidth=1200`. **Mandatory `≥ 1.5–2.0 s` pacing** (rapid bursts hit `429` after ~9 calls). Replay all `continue` tokens, verify date/creator/licence on the file page, and label post-lifetime views explicitly as historical context.
+
+### 1.8 Rate-Limit, Query-Pitfall & Ethical Access-Barrier Playbook
+
+| Barrier / Signal | Required Action (Never Bypass) |
+|---|---|
+| Wikimedia Commons `429` (triggers after ~9 rapid calls; original-file downloads can still `429` at `2.4 s`) | Enforce mandatory `≥ 1.5–2.0 s` inter-request pacing; never fire bursts of 15+ queries. When original-file downloads still hit `429`, pivot directly to the primary custodian (e.g., Nationaal Archief Anefo IIIF/Memorix resolver or Rijksmuseum API) and log remaining leads as `deferred`. |
+| `robots.txt` disallows detail pages (e.g., cemetery directories disallowing `details.php`) or seasonal holiday-maintenance `403` (e.g., HisGIS) | Always check `robots.txt` before scraping directories — respect disallow rules cleanly (retain index-only leads). For scheduled maintenance windows, log `deferred` with the published reopening window rather than retrying in a loop. |
+| RKD Triply SPARQL timeout on `FILTER(CONTAINS(...))` | Never run unindexed full-graph text scans; resolve the entity URI first, then traverse triples with `ORDER BY` + `LIMIT`/`OFFSET`. |
+| JS-shell HTML search portals (municipal/provincial/national `200 OK` empty shell) | Skip HTML search pages entirely; query underlying Memorix JSON, SRU, OAI-PMH, or IIIF endpoints instead. Label `index only` until the actual act number, date, and names are verified in a permitted viewer. |
+| Transient `503` or slow/unreliable portals (e.g., UK NA Discovery, SpringerLink, Biografisch Portaal) | Keep per-request timeout short (`~10 s` on flaky portals), log `deferred` in the shared queue, and pivot immediately so one outage never stalls a wave. |
+| *Epidat* / Steinheim Anubis PoW, Cloudflare Turnstile, CAPTCHA, WAF, HathiTrust/publisher `403`/`429` | Stop automation immediately. Log community/query as `blocked` or `deferred`. Retain verified DOI/index metadata and pivot to published scholarly monographs (e.g., LWL *Historische Kommission* PDFs), printed inventories, or a manual browser visit. |
+| HLS / DHS / DSS `403` | Leave unread; pivot to cantonal catalogues, digitized reference books, or manual reading. |
+| `proxy.archieven.nl` / `opendata.archieven.nl` `403` | Retain index metadata and archival reference; locate an independent institutional viewer or request the scan normally. |
+| *"Digitalisering volgt nog"*, login card, or stock graphic | Reject the downloaded file regardless of valid JPEG/PNG headers or file size; mark scan unavailable. |
+
+---
+
+## 2. Deep Archival Discovery & Enrichment Methods
+
+### 2.1 Private Dossier Archaeology & Full-Corpus Native OCR / Audio Transcription
+Most family archives have been *stored* but never *read in full* — 80–90% of family PDFs are pure image scans where `pdftotext` returns zero bytes.
+- **Inventory & deduplicate:** Hash every file with SHA-256 so duplicate scans are processed once; classify PDFs (`has_text_layer`, `partial_ocr`, `pure_scan`) and convert legacy `.doc`/`.xls` files (`soffice --headless --convert-to pdf`, `python-docx`, `openpyxl`).
+- **Native Apple Silicon Vision OCR with 2-up spread splitting:** Render image-only pages with `PDFKit` at `170–180 DPI` (capped at `2400 px`; raise for fine print) and run `VNRecognizeTextRequest` (`.accurate`, language correction enabled, all corpus languages active). Split landscape book spreads (`width > 1.18 × height`) before line sorting: assign boxes ending left of `52.5%` to left page and starting right of `47.5%` to right page when each side has `>= 3` boxes and few cross the gutter (`<= 2` or `<= 1/12`), emitting left page before right.
+- **Sidecar Markdown:** Write `<stem>.md` beside every original file (1 char shorter than `.pdf`, preserving SharePoint's 360-char path ceiling) and mirror into `research/transcripts/` with a master index so every agent can `rg` the full corpus in milliseconds.
+- **Audio/video transcription & phonetic decoding:** Transcribe locally via `whisper.cpp` (`large-v3-turbo`) by default, or use diarized speech-to-text with family surname/village keyterms only when explicitly authorized (cloud transcription is disclosure for living speakers). Re-identify speakers per recording (labels reset between files). Treat garbled street/place names phonetically in the speaker's dialect and triangulate against historical *Adresboeken* and *Gezinskaarten*.
+- **Local Corpus Visual-PDF Layout Audit:** Never trust flattened `pdftotext` or single-column OCR blindly on multi-column tables, yearbooks, or genealogical charts — flattened extraction frequently shifts columns across rows (e.g., attaching a `1938` date from the adjacent column to a `1936` entry). Inspect the rendered visual PDF page layout directly whenever dates, lineages, or tabular entries look slightly off.
+- **Sharded deep reading:** Partition the transcribed corpus into disjoint shards and read every single file with page/timestamp citations. In the marathon, reading 427 files (345 PDFs / 4,626 pages + books & audio) proposed `237` new relatives and `256` enrichments — the highest single yield of the entire project.
+- **Pitfall:** Private genealogies copy one another; two matching typescripts may derive from one unverified source.
+
+### 2.2 Household Cards, Population Registers & FAN-Club Archaeology
+- **Household cards (*Gezinskaarten* / *Bevolkingsregisters*, 1850–1939):** Unlike single-day vital acts, household registers track decades: arrivals, departures, exact street addresses, occupations, religion, lodgers, remarriages, and infants who died between census points. Always read **both sides**, search under head, spouse, widow, and spelling variants, and follow "from/to" municipalities into the next town's register.
+- **FAN-Club (Friends, Associates, Neighbors) & Witness Tables:** Build a structured witness table (`date, event, principals, witness, age, occupation, address, stated relation, signature`) across marriages, baptisms, and death informants. Literal relationship terms (*oom*, *broeder*, *zwager*, *behuwd-*) and reciprocal godparenthood routinely break maternal brick walls and expose misattributed parents.
+- **Marriage supporting papers (*Huwelijksbijlagen*):** Always check whether the marriage act cites birth extracts, parents' death extracts, militia certificates, notarial consents, or *akten van bekendheid* (sworn substitutes for missing birth records).
+- **Same-Name Patronymic Homonym Disambiguation Rule:** Before linking a spouse or child to a common patronymic or given name in the same town, verify **both** parent-age plausibility (`>= 16`) **and** both parents' full names directly on the primary marriage act. Skipping this check routinely conflates same-town uncles, nephews, and cousins who shared an identical patronymic.
+- **Pre-1900 Premarital Child Legal-Acknowledgment (*Erkenning bij Huwelijk*) Rule:** Whenever a civil record or validator flags `father_age_at_birth < 16`, **never assume a birth-year typo** — pull and inspect the original civil birth act margin note! In 19th-century Dutch civil registers, husbands frequently legally acknowledged a bride's premarital child at marriage (*erkenning / wettiging bij huwelijk*), creating a **legal/acknowledged** paternal lineage rather than a biological one. Record the legal acknowledgment transparently (and flag `legalFatherLegitimation` in the data validator) rather than silently altering dates.
+- **Pitfalls:** Clerks occasionally entered grandchildren as daughters (*abusief*); tradesmen frequently used colleagues as witnesses (not kin); street renumbering makes one dwelling look like two; household cards may list living children (crop or withhold from web publication).
+
+### 2.3 Reverse Street-Address, Business Directory & Anniversary-Press Archaeology
+When surnames suffer OCR corruption, initials-only listings, or Dutch post-1939 civil-record privacy cutoffs (`100 yrs` births, `75 yrs` marriages, `50 yrs` deaths):
+- **Reverse address & firm searches:** Search `"street + number"` without the surname, firm variants (`& Zoon`, `Gebr.`, `Wed.`, `v/h`), and stable telephone numbers across *Adresboeken*, *Telefoonboeken*, *Handelsregister* notices, and regional newspapers. Remember directory data was typically compiled the year before publication.
+- **Anniversary & *Burgerlijke Stand* columns:** Compute `marriage_year + 12.5 / 25 / 40 / 50 / 60` and search `±10 days` in regional press for golden-wedding profiles, business jubilees, and municipal *Burgerlijke Stand* notices.
+- **Legal post-1939 bridges:** Compute which civil acts have already passed the 100/75/50-year statutory thresholds first. For deceased post-1939 individuals, document instructions to request an official **CBG *Persoonskaart* / *Persoonslijst*** (legally accessible after death). Never publish private details of living people named in twentieth-century clippings; treat anyone without death proof born `< ~110 years` ago as potentially living.
+
+### 2.4 Pre-1811 Dutch & European Record Hierarchy
+Climb systematically from most explicit to most circumstantial: (1) 1811–1850 civil deaths of 1700s-born ancestors → (2) *Huwelijksbijlagen* → (3) 1811–1812 *Naamsaannemingen* → (4) Church DTB → (5) *Lidmaten* & *Attestaties* → (6) *Weeskamers* & *Notarieel* → (7) Tax, voting, and land registers.
+
+- **1811–1812 Napoleonic *Naamsaannemingen*:** Declarations by heads of household adopting or confirming surnames, often listing all living children and grandchildren with ages and residences (one marathon run proposed `20` people from a single sweep). Search patronymic + later surname in the town of *residence*, and check the next page for signatures.
+- **Holland *Impost op het Trouwen en Begraven* (1695–1805):** Provincial tax collected by *gaarders* in five brackets (*pro Deo*, ƒ 3, ƒ 6, ƒ 15, ƒ 30; verify local ordinances where secondary notes cite ƒ 12). Tracks relative wealth across generations and reveals cross-city marriages (`"she here ƒ 30, he at Haarlem"`). Note: ƒ 30 reflects tax assessment/office, not automatic patrician rank; *pro Deo* books are often filed separately; burial-tax date ≠ death date.
+- **Pre-1811 Notarial Archives (`SAA 5075`, `HGA`, `RAD`, `HUA`) & *Ondertrouw* Scans:**
+  - Collect *every* banns entry (a widower's remarriage names the prior wife; Hebrew and vernacular signatures separate namesakes across 6+ spelling variants; in Ashkenazi families, children were not normally named after a living parent).
+  - *Kwijtscheldingen* (property transfers) bracket life spans via purchase and heirs' sale.
+  - High-yield notarial deeds (partially indexed; often principal parties only): ***Non-prejuditie*** (heirs arranging burial without accepting estate — often gives exact death day like *"op gisteren"*), ***Kwitanties*** (estate receipts, heirs/shares/sailors' wages), ***Procuraties*** (distant kin/hometowns), ***Attestaties*** (age/ship/neighbors), ***Testamenten*** (wills bracketing exact death windows between will date and widow remarriage/receipt date), ***Huwelijkse voorwaarden*** (marriage contracts), ***Boedelscheidingen***, and ***Desolate Boedelskamer*** (insolvency files listing assets, creditors, and sureties). Pushing past parish-register walls via `SAA 5075` scans yielded 19 new people and 15 scan-inspected acts in a single focused wave.
+- ***Memories van Successie* (1818–1927):** Estate tax declarations indexed via *Tafel V-bis* (from 1856; date = declaration filed, `"O"` = no taxable estate). Lists every legal heir, married daughter's married surname, and residence (best marathon run proposed `21` people). Caveat: pre-1878 direct-line estates were generally exempt, and scan links often open at frame 1 of the volume.
+- ***Weeskamers* & *Voogdijakten*:** Search around each parent's death and before a widow's remarriage; guardians were frequently paternal and maternal uncles (though never assume kinship without proof).
+- **Frisian Pre-1811 Ecosystem (Tresoar / AlleFriezen):**
+  - *Nedergerechten* & *Autorisatieboeken* (guardian/*curator* appointments — often the strongest parent-child proof before surviving baptisms; always inspect scans because indexes have swapped guardians and wards).
+  - *Stemkohieren* (1640, 1698, 1728 — track a specific vote number across editions; owner ≠ occupier) and *Quotisatiekohieren* (1749 near-census household size, occupation, and tax; poor-relief households often omitted).
+  - *Quaclappen* and *Floreenkohieren*: promising regional court/land series, not yet empirically benchmarked in the marathon — verify scope in the Tresoar inventory first.
+- **Denominational *Lidmatenboeken*, *Attestaties* & Pre-1811 Denomination Boundary Check:**
+  - **Mandatory Denomination Boundary Check:** Before merging same-name pre-1811 generations, verify that Catholic vs. Protestant (Reformed/Lutheran/Mennonite) registers actually match. Never link a Protestant baptism to a Catholic family line solely on matching surname and town — leave mismatched-denomination candidates explicitly unlinked in open leads unless a conversion or mixed-marriage record proves the bridge.
+  - *Reformed:* Follow *attestaties* (church transfer certificates) between towns.
+  - *Mennonite (Doopsgezind):* Adult baptism — search **birth** and membership registers, not infant baptisms.
+  - *Lutheran / Walloon / Catholic / Scottish-English Church:* Crucial for Baltic/German, Francophone, multi-village Catholic, and British migrant corridors.
+- **1832 *Kadastrale OAT* + *Minuutplan* & *Waterschappen*:** Always pair OAT (owner, trade, article number, parcels, taxable value) with the *minuutplan* map; collect all parcels under one article number. Water-board (*waterschap*) leases and dike contracts separate same-name rural contractors by landholding and trade. Downloading a map without assigning an OAT parcel proves only that the village existed.
+
+### 2.5 Systematic G6–G9 Direct-Ancestor Sibling & Witness Expansion Loops
+Couples of 1780–1880 commonly had 6–12 children; any direct-ancestor couple with only 1–2 recorded children is almost certainly incomplete. Recovering missing siblings unlocks grandmother maiden names, parental residences, and death certificates.
+1. **Target** direct-ancestor couples (G6–G9) with 1–2 known children, prioritized by rare surname and well-indexed province.
+2. **Sweep** one surname + one `archive_code=` via OpenArchieven 1.1 (`number_show=100`, paginating all results past 100); filter by both parents locally. Repeat with the mother's maiden name and spelling variants.
+3. **Verify & inspect scans:** Accept a sibling only when both parents match and chronology fits; inspect scans for informants (often brothers/brothers-in-law) and signatures.
+4. **Detect hidden infants:** Birth gaps `> 3 years` and reused first names signal unindexed infant deaths.
+5. **Feed back & stop:** Feed newly discovered maiden names, witnesses, and towns into the next wave; stop after two consecutive sweeps across home and neighboring provinces yield zero new hits.
+- **Empirical yield:** Across 10 marathon waves (Waves 36–48), sibling loops proposed `116` people (median `12` per wave, range `0–23`; 8 of 10 runs yielded `8–20`).
+
+### 2.6 International Museum & Auction Provenance
+For artists, art dealers, architects, collectors, physicians, or chemists, career histories survive inside **object provenance** long after family papers vanish:
+- Query **Rijksmuseum**, **RMO**, **RKD** (Triply SPARQL to enumerate full personal archives + cross-search colleague archives for correspondence), **Het Nieuwe Instituut**, **Wellcome Collection**, and digitized periodicals (*Der Cicerone*, *Kunst und Künstler*, *The Art News*, Internet Archive catalogues).
+- Search `"{surname}" + city + role` (`Kunsthandel`, `Sammlung`, `Slg.`, `lent by`, `Geschenk`, `Phot.`). Read **acknowledgements, plate captions, and photo credits** that subject indexes skip.
+- **Pitfalls:** OCR routinely mangles inventory numbers (`F 1915/5.1` → `1915/82`); keep historical attributions separate from modern scholarship; handle 1933–1945 provenance gaps neutrally; public-domain art does not imply a freely licensed modern photograph.
+
+### 2.7 Maritime & Colonial Forensics
+- **Reconstruct the vessel first:** A ship is a durable anchor. Extract type, builder, tonnage, home port, owners, masters, former names, and signal letters from **Marhisdata** and **Lloyd's Register** (Internet Archive). One marathon run proved two differently named ships were the same 1828 vessel renamed in the 1830s.
+- **Shipping columns & wrecks:** Trace voyages and at-sea losses (which often never entered home-island civil death registers) via port newspaper *Scheepstijdingen*, foreign shipping press, salvage notices, and maritime inquiry records.
+- **VOC/WIC & colonial directories:** In VOC *Scheepssoldijboeken*, the **account page** (wages remitted, beneficiaries, death/heir payouts) is the real prize — beware massive namesake noise (`774,200` records). For overseas postings, track consecutive years of the *Regeringsalmanak voor Nederlandsch-Indië* and match outbound/inbound passenger manifests (HAL, SMN, Rotterdamsche Lloyd) by full family party rather than initials alone.
+
+### 2.8 Military, WWI & WWII Forensics
+- **Dutch *Nationale Militie* (1815–1915) Physical-Description Mining & *Schutterij*:** Search provincial *Militieregisters* / *Lotingsregisters* and AlleFriezen / Nationaal Archief *Stamboeken* around age 19–20 to extract physical descriptions (*signalementen*: height/*lengte*, eyes, hair, face shape, notable marks), trades, draw numbers, brother-service exemptions, and primary proof of both parents. Respect `images.memorix.nl` `robots.txt` rules when harvesting scans, and watch out for remarks describing a paid *substitute* rather than the conscript.
+- **German WWI *Verlustlisten* (CompGen DES):** Search spelling variants with wildcards and **always inspect the page scan**, scrolling back to earlier pages for the unit heading. Cross-check birth dates against civil birth notices.
+- **WWII, Colonial War Archives & Physical Reading-Room Checklist Protocol:** Cross-verify at least three independent record classes — discovery portals (**Netwerk Oorlogsbronnen**), memorial/camp archives (**Arolsen Archives** open scans, **War Graves Foundation / *Oorlogsgravenstichting*** dossiers, **Joods Monument**, **Erelijst van Gevallenen**, **Oranjehotel**, **Westerbork**, **Neuengamme**), **colonial war & internment records** (Japanese POW / civilian internment cards, resistance holdings, and women's/resistance archives such as **Atria**), and **postwar municipal civil death registers** of the last Dutch residence (*overlijdensakten op last van de rechtbank*, 1947–1951).
+  - **Restricted National War Archives & Printable Reading-Room Checklists:** Respect the legal and practical boundary of restricted war archives (for example, the Dutch **CABR `2.09.09`** / `oorlogvoorderechter.nl` public name index vs. physical reading-room inspection terminals at Nationaal Archief / NIOD). Never attempt automated scraping of restricted portals; instead, cross-check the public index and generate a printable **`cabr_niod_reading_room_checklist.md`** containing exact archive codes, inventory numbers, names, and statutory opening dates for an authorized in-person reading-room visit.
+  - **Holocaust & Postwar Civil-Death Conflict Protocol:** When memorial portals (Joods Monument / Oorlogsbronnen) and postwar court-ordered municipal civil death acts disagree by days or sub-camp (e.g., Monowitz vs. Auschwitz), **never silently overwrite**. Download and visually read the primary postwar civil death scan, record the primary legal date and court-order registration date, and transparently document any camp-record or memorial-portal variant alongside its source citation.
+  - **Wartime Identity & Repatriation Card Micro-Paleography:** Inspect original **Allied Military IDs, forged wartime cover papers, foreign police registration cards, and *Cartes de Rapatrié*** at high zoom: they preserve physical descriptions (height, eye/hair color, distinguishing marks), exact transit/repatriation waystations, ration/consulate stamps, and dated autographs that humanize biographies. Handle camp/medical/sensitive records with strict restraint.
+
+### 2.9 Hebrew Epigraphy & Jewish Community Archives
+- **Epitaph patronymic chains:** Hebrew gravestones (*Het Stenen Archief*) typically state the father's (and sometimes mother's) Hebrew name, bridging missing civil links. Transcribe line by line, check for acrostics spelling the deceased's name, use children's stones to recover parents' Hebrew names, and convert Hebrew dates yourself (remembering the Jewish day starts at sunset; printed translations frequently err by a day).
+- **German-Jewish & Prussian records:** Pair the 1846 Prussian *Namenslisten* (modern LWL scholarly editions) with *Handelsregister* notices (partners, widows, *Prokura*), local Westphalian/Rhineland press via DDB METS (`zeitpunkt.nrw`), *Compact Memory*, and exile notices in *Aufbau*. When *Epidat* presents an Anubis challenge, stop automation and pivot to LWL monographs or manual lookup.
+
+### 2.10 Local High-Resolution Scan Paleography & Offline Visual Forensics Waves
+Never treat downloaded 17th–19th-century scans, photo albums, or family monographs as decorative wallpaper. Schedule dedicated **offline paleography & visual-forensics waves** (zero network calls, zero 429 risk) after every 2–3 discovery waves:
+- **Band cropping & enhancement:** Select `2,000–8,000 px` scans (never overwrite originals). Slice into overlapping horizontal bands (heading, body, witness block, signatures, margins) with Pillow (`ImageOps.exif_transpose`, grayscale, `autocontrast`, `2–3×` Lanczos zoom) and transcribe literally (`[...]` unread, `[?]` uncertain) before interpreting.
+- **High-value payoffs:** Catches index/monograph errors (wrong years, misindexed guardians, scribe self-corrections in margins), reveals premarital acknowledgments and notarial parental consents, tracks **multi-generational literacy** (marks/crosses → fluent signatures), and enables **comparative signature plates** across decades (warning against splitting one widow who signed under three spelling variants).
+- **Offline Visual Forensics (3 zero-cost portrait & dating tactics):**
+  1. **Disk-Orphan Portrait Reconciliation Audit:** Cross-check `public/portraits/` and album crop folders against `familyArchive.json` records with `portrait == null` (and unlinked multi-age crops for `person.gallery`) to recover verified portraits sitting unlinked on disk.
+  2. **19th-Century Photographer Atelier Backmark Dating:** Read studio imprints, branch addresses, and decorative reverses on *cartes de visite* and cabinet cards to narrow undated portraits to exact decades and bridge inter-city migration links.
+  3. **Monograph & Album Plate Cropping:** Zoom-extract wedding, ceremonial, and architectural plates embedded inside family monographs and PDFs with exact source page provenance and verbatim handwritten verso transcriptions.
+  4. **Brightness-Histogram Plate Pre-Scanner (Negative-Sweep Automation):** Before running expensive OCR or manual plate hunting on multi-hundred-page historical PDFs, run a fast automated brightness-histogram / halftone variance pre-scan across pages. Confirming `0` photographic halftone plates skips text-only editions in seconds and logs a negative-sweep confirmation so future waves never re-scan the same book.
+  5. **Whole-Word Boundary Matching (`\b<place>\b`) for Place-Artifact Synthesis:** When associating historical place names with archival records, artifacts, or OCR transcripts, always match with whole-word regex boundaries (`\b<place>\b`) — never raw substring `in` checks — to prevent false positives where short town names match inside unrelated words or surnames.
+- **Blind second-reader rule:** AI paleography can sound fluent while misreading an unfamiliar surname; have a second reader verify critical names from the crop without seeing the first reading.
+
+---
+
+## 4. Empirical ROI Summary Table
+
+Yields reflect empirical observations across 66 iterative waves (420+ agent reports before merge deduplication; recursive waves 49–66 achieved `0` HTTP `429`s across 2,800+ paced Delpher calls, `100%` Globe place coverage, `100%` direct-ancestor museum biography coverage, `0` OA leaks, and `0` MD5 duplicates). Counts measure quantity, not genealogical leverage — a single guardianship, notarial will, inventory PDF, or vowel-shift civil act can unlock more than twenty infant death records.
+
+| Strategy | Best For | Primary APIs / Records | Typical Yield | Common Pitfalls |
+|---|---|---|---|---|
+| **Private Dossier OCR & Audio Transcription** | Project launch; nicknames, stories, photo captions, leads | Apple Vision OCR (2-up spread split), diarized Whisper/Scribe, sidecar `.md` | **Highest overall:** 237 people & 256 enrichments from 427 files | Merged 2-up gutters, speaker-label resets across files, copied typescripts, living-speaker consent |
+| **Single-Quoted-Phrase Delpher JSRU (`≥ 1.9 s`)** | Rich biographies, obituaries, council/business/maritime press & periodicals | `jsru.kb.nl` (`"exact phrase"`, `DDD_artikel` / `DTS_document`) + `resolver.kb.nl` `:ocr` | **Highest biographical ROI:** 0 HTTP `429`s across 2,800+ consecutive calls | Unquoted terms or `AND` between quoted phrases silently return `0` hits; using `DPO` instead of `DTS_document` |
+| **Household Cards & Population Registers** | Dated addresses, migration trails, missing infants (1850–1939) | Municipal *Gezinskaarten* / *Bevolkingsregisters*, OpenArchieven 1.1 | 0–1 new people; 3–4 rich enrichments per run | Clerk role errors (*abusief*), street renumbering, *erkenning bij huwelijk* mistaken for birth typo, living children on cards |
+| **Marriage Supporting Papers (*Huwelijksbijlagen*)** | Parents' death dates, foreign origins, sworn birth substitutes | Municipal *Huwelijksbijlagen*, *akten van bekendheid* | Sporadic but decisive (0–9 people/run) | Cited in marriage act but filed in separate inventory |
+| **FAN-Club, Witnesses & Church DTB / *Lidmaten*** | Breaking maternal brick walls, proving siblings & migrations | DTB baptisms/banns/burials, *Lidmatenboeken*, *attestaties* | Median 2 people (up to 12); high hit rate | Colleague/clerk witnesses mistaken for kin; **Catholic vs. Protestant denomination mismatch** |
+| **Reverse Address, Shop & Anniversary Press** | Bridging post-1939 gaps & OCR-garbled surnames | *Adresboeken*, *Telefoonboeken*, regional `courant.nu`, *Handelsregister*, CBG | High biographical detail; rare new people | Same-street namesakes, 1-yr directory lag, living-person privacy & rights |
+| **1811–1812 *Naamsaannemingen*** | Patronymic regions (Friesland/North/East); full households | AlleFriezen / Tresoar, municipal archives | Up to 20 people in a single focused run | Uneven regional survival, estimated ages, signature on next page |
+| **Pre-1811 *Impost op het Trouwen & Begraven*** | Socio-economic wealth brackets & cross-city marriage links | Holland *Gaarderregisters* (`rad`, `hga`, `saa`, `nha`, `srt`) | 0–3 people; strong social-mobility context | ƒ 30 ≠ automatic patrician status; *pro Deo* filed separately; burial ≠ death |
+| **Amsterdam *Ondertrouw*, *Kwijtscheldingen* & *Notarieel*** | Exact pre-1811 deaths, insolvencies, foreign origins, estates | Stadsarchief Amsterdam (5001, 5062, 5075, *Desolate Boedelskamer*) | Few people, extraordinary depth per deed | 6+ surname spellings, partial indexing (principals only), namesakes |
+| ***Memories van Successie* (1818–1927)** | Married daughters' surnames, emigrants, full heir trees | Provincial archives, Nationaal Archief, *Tafel V-bis* | Up to 21 people in best indexed run | Pre-1878 direct-line exemption, wrong tax office, scan opens at frame 1 |
+| ***Weeskamers* & Frisian *Autorisatieboeken*** | Pre-baptism parentage, maternal uncles, second spouses | Municipal *Weeskamers*, Tresoar *Nedergerechten* / *Autorisatieboeken* | Multi-generation breakthroughs from single entries | Index swapping guardians & wards; assuming guardian = uncle |
+| **Frisian *Stemkohieren* & 1749 *Quotisatiekohieren*** | 17th–18th c. property votes, household size, tax wealth | Tresoar / AlleFriezen | Mostly context & candidate parents | Owner ≠ occupier; poor-relief households omitted; patronymics |
+| **1832 Cadastre (*OAT* + *Minuutplan*) & *Waterschappen*** | Exact houses, mills, farms, dike/dredging contractors | HisGIS, provincial OAT, *waterschap* archives, `repository.overheid.nl/sru` | Precise parcel/trade proof when OAT read | Seasonal HisGIS maintenance `403`s; downloading map without OAT link; handwritten OCR |
+| **G6–G9 Sibling & Vowel-Shift Phonetic Loops** | Completing 1780–1880 families & cracking brick walls | OpenArchieven 1.1 (1 surname + `a↔e`/`ij↔y↔ei`/`oe↔u`/`c↔k` + `archive_code=`) | **Median 12 people/wave** (67 new people across Waves 49–59) | Stopping at first 100 hits; 1-parent matches; patronymic homonym conflation; missing vowel-shift variants |
+| **Institutional Photo Banks, Colonial & Architectural Visuals** | Architecture, monuments, colonial ports, vessels, townscapes | Rijksmuseum API, SAA Memorix, RCE Beeldbank, Leiden KITLV (PD 1.0), MAS Antwerpen/Europeana (CC0), HNI/BONAS, NA Anefo IIIF | **Very High visual ROI:** 160 visually-verified originals & 100% Globe place coverage across Waves 49–59 (`0` dups) | Auto-cropping unlabelled group photos; Wikimedia `429` on file download; raw NA handle HTML; substring place matching |
+| **Academic Monographs & DOI Bibliographies** | 19th/20th-c. scientists, biologists, actuaries, economists | WUR eDepot (`edepot.wur.nl`), Crossref (`api.crossref.org`), OpenAlex (`api.openalex.org`) | **High ROI:** full institutional PDFs (zero-429) + 28+ verified DOI records/wave | Publisher paywalls/`503` on downstream PDF fetches (retain DOI metadata cleanly) |
+| **Parliamentary & Official Publications SRU** | Public servants, tributes, royal decrees, state tenders | `repository.overheid.nl/sru` (`sgd` + `officielepublicaties`, `kst-*` / `stb-*`) | **High ROI:** reliable zero-429 official Kamerstuk & *Staatsblad* PDFs | Filtering `dt.type="Staatsblad"` instead of `dt.identifier=stb-*`; tender ≠ contract |
+| **Nationaal Archief Inventory PDFs** | Mapping colonial, maritime, or overseas family paper collections | Nationaal Archief collection inventory PDFs (`toegangsnummer`) | **High Lead ROI:** exact inventory numbers for letter books & cashbooks | Confusing inventory entry with digitized scan; follow up in reading room |
+| **International Museum & Auction Provenance** | Artists, dealers, architects, collectors, scientists | RKD Triply SPARQL (URI-first), Rijksmuseum, RMO, HNI, Heidelberg, Internet Archive | 0 new people; ~5 sources & 3–4 verified images/run | RKD `FILTER(CONTAINS(...))` timeouts; garbled OCR inv. numbers; attribution vs fact |
+| **Maritime & Colonial Forensics** | Sea captains, shipwrecks, overseas postings & voyages | *Marhisdata*, *Lloyd's Register*, VOC ledgers, *Regeringsalmanak*, HAL/SMN | Rich biographies; almost 0 new people (20/21 runs) | Massive VOC namesake noise; renamed ships; initials-only manifests |
+| **Military, WWI & WWII Forensics** | Physical descriptions, exact birth/death dates, wartime fate | *Militieregisters*, CompGen DES *Verlustlisten*, Oorlogsbronnen, Joods Monument, postwar civil death acts | 0 new people; median 3 rich enrichments/run + settled WWII date conflicts | Substitute remarks in militia; silently overwriting memorial vs. postwar civil death dates |
+| **Hebrew Epigraphy & German-Jewish Press** | Patronymic chains, maternal Hebrew names, commercial life | *Stenen Archief*, DDB METS → `zeitpunkt.nrw` inner pages, 1846 *Namenslisten*, LWL PDFs, *Aufbau* | Median 2–3 people & 9–10 sources (Wave 51: 4/4 inner pages, 0 mastheads) | DDB front-page masthead trap; `zeitpunkt.nrw` intermittent timeouts; *Epidat* Anubis block |
+| **Local Scan Paleography & Offline Visual Forensics** | Fixing index errors, misfiled names, orphan portraits, CdV atelier dates, wartime IDs, monograph crops | Downloaded `2000–8000 px` scans, `public/portraits/` audit, CdV backmarks, wartime IDs, brightness-histogram PDF pre-scan | **Very High zero-429 ROI:** 8 new kin + 4 signature plates + 9 Tier-1 crops in Waves 50C/50D | Low-res scans (`640 px`); overconfident AI reading without second check; omitting verso provenance |
+| **Periodic Forensic & Bilingual Audit Waves** | Protecting graph integrity, privacy & NL/EN parity | Automated dataset validators + visual QA | Prevents P0/P1 defects rather than adding nodes | Checking file existence instead of content; forgetting to audit rebuilt output |
+
+### Recommended Research Wave Sequence for a New Family Archive
+1. **Wave 0:** Full-corpus private dossier OCR + local oral-history transcription + sharded deep reading.
+2. **Wave 1:** Civil vital-record lock (G1–G5) + household cards (*Gezinskaarten*) + *Huwelijksbijlagen*.
+3. **Wave 2:** Systematic G6–G9 sibling expansion loops + FAN-club witness tables.
+4. **Wave 3:** Pre-1811 regional climbs (*Naamsaannemingen*, DTB, *Impost*, *Notarieel*, *Weeskamers*, *Autorisatieboeken*).
+5. **Wave 4:** Specialist enrichment (museums/RKD, maritime, military/WWI–WWII, regional & German press via METS, Hebrew epigraphy, 1832 cadastre).
+6. **Every 2–3 waves:** Offline **Local Scan Paleography Wave** on newly downloaded high-res scans.
+7. **Every 4–5 waves & pre-release:** Full **Forensic, Privacy, Zero-Aggregator & Bilingual Completeness Audit** (Gates 1–4).
+
+---

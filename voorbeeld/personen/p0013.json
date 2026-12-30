@@ -1,0 +1,28 @@
+{
+ "id": "p0013",
+ "naam": {
+  "voornamen": "Willem",
+  "tussenvoegsel": "",
+  "achternaam": "Hofstee",
+  "roepnaam": ""
+ },
+ "ook_geschreven": [],
+ "geslacht": "man",
+ "leeft": "nee",
+ "geboren": {
+  "datum": "rond 1858",
+  "plaats": "zandhoeve",
+  "akten": []
+ },
+ "overleden": {
+  "datum": "1927",
+  "plaats": "zandhoeve",
+  "akten": [],
+  "volgens_familie": true
+ },
+ "ouders": {},
+ "beroepen": [
+  "veldwachter"
+ ],
+ "leven": ""
+}

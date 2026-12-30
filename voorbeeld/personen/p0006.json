@@ -1,0 +1,26 @@
+{
+ "id": "p0006",
+ "naam": {
+  "voornamen": "Aaltje",
+  "tussenvoegsel": "",
+  "achternaam": "Brink",
+  "roepnaam": ""
+ },
+ "ook_geschreven": [],
+ "geslacht": "vrouw",
+ "leeft": "nee",
+ "geboren": {
+  "datum": "1924",
+  "plaats": "zandhoeve",
+  "akten": []
+ },
+ "overleden": {
+  "datum": "2001",
+  "plaats": "vossenkerk",
+  "akten": [],
+  "volgens_familie": true
+ },
+ "ouders": {},
+ "beroepen": [],
+ "leven": ""
+}

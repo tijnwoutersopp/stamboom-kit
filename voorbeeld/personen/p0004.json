@@ -1,0 +1,28 @@
+{
+ "id": "p0004",
+ "naam": {
+  "voornamen": "Hanna",
+  "tussenvoegsel": "",
+  "achternaam": "Waterman",
+  "roepnaam": ""
+ },
+ "ook_geschreven": [],
+ "geslacht": "vrouw",
+ "leeft": "ja",
+ "geboren": {},
+ "overleden": {},
+ "ouders": {
+  "vader": {
+   "id": "p0007",
+   "label": "familie",
+   "akten": []
+  },
+  "moeder": {
+   "id": "p0008",
+   "label": "familie",
+   "akten": []
+  }
+ },
+ "beroepen": [],
+ "leven": ""
+}

@@ -1,0 +1,26 @@
+{
+ "id": "p0012",
+ "naam": {
+  "voornamen": "Berendina",
+  "tussenvoegsel": "",
+  "achternaam": "Mulderink",
+  "roepnaam": ""
+ },
+ "ook_geschreven": [],
+ "geslacht": "vrouw",
+ "leeft": "nee",
+ "geboren": {
+  "datum": "1855",
+  "plaats": "vossenkerk",
+  "akten": []
+ },
+ "overleden": {
+  "datum": "1931",
+  "plaats": "vossenkerk",
+  "akten": [],
+  "volgens_familie": true
+ },
+ "ouders": {},
+ "beroepen": [],
+ "leven": ""
+}

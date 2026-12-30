@@ -1,0 +1,47 @@
+{
+ "id": "p0015",
+ "naam": {
+  "voornamen": "Hendrik",
+  "tussenvoegsel": "",
+  "achternaam": "Lindeveld",
+  "roepnaam": ""
+ },
+ "ook_geschreven": [
+  "Henricus Lindefeldt"
+ ],
+ "geslacht": "man",
+ "leeft": "nee",
+ "geboren": {
+  "datum": "1811-06-23",
+  "plaats": "lindenstein",
+  "akten": [
+   "a0003"
+  ],
+  "soort": "gedoopt"
+ },
+ "overleden": {
+  "datum": "na 1850",
+  "plaats": "",
+  "akten": []
+ },
+ "ouders": {
+  "vader": {
+   "id": "p0017",
+   "label": "onzeker",
+   "akten": [
+    "a0003"
+   ]
+  },
+  "moeder": {
+   "id": "p0018",
+   "label": "onzeker",
+   "akten": [
+    "a0003"
+   ]
+  }
+ },
+ "beroepen": [
+  "smidsknecht"
+ ],
+ "leven": "Hendrik kwam waarschijnlijk als jonge smidsknecht uit Lindenstein over de grens."
+}
