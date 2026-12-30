@@ -106,6 +106,7 @@ PROEVEN = [
     ('een regel zonder klikplek', 'mist-plek', a(1, lambda d: d['plekken'].pop())),
     ('een klikplek buiten de scan', 'plek-fout', a(1, lambda d: d['plekken'][0].update(y=140))),
     ('tekst veranderd, klikplekken niet nagekeken', 'plek-verlopen', a(1, lambda d: d.update(tekst=d['tekst'].replace('Heden', 'Heeden')))),
+    ('klikplek verschoven nadat iemand gekeken had', 'plek-gezien-verlopen', a(1, lambda d: d.update(plekken_gezien={'door': 'x', 'op': '2026-01-14', 'stempel': 'oud'}))),
     ('een akte veranderd nadat hij was nagekeken', 'nagekeken-verlopen', a(1, lambda d: d['rollen']['vader'][0].update(beroep='wever'))),
     ('een vergissing in de akte zonder reden', 'vergissing', a(1, zet('vergissingen', [{'staat': '1886', 'klopt': '1887'}]))),
     ('datum van de akte en de geboorte verwisseld', 'volgorde', a(1, lambda d: d.update(datum=d['gebeurtenis'], gebeurtenis=d['datum']))),
@@ -153,6 +154,11 @@ def main():
         m = Path(tmp) / 'uitz'; shutil.copytree(basis, m); a(1, zet('kort', ''))(m); erbij('onderzoek/uitzonderingen.csv', 'kort;a0001;proef;2026-01-14')(m)
         ok = not [u for u in controle.controleer(kern.Stamboom(m)) if u[0] == 'FOUT']; print(f'{"goed" if ok else "MIS "}  een uitzondering met reden wordt geaccepteerd'); mis += not ok
         G1, G2 = (json.dumps(bouw.gegevens(kern.Stamboom(basis))) for _ in range(2)); print(f'{"goed" if G1 == G2 else "MIS "}  twee keer bouwen geeft precies hetzelfde'); mis += G1 != G2
+        # Via git op Windows krijgen tekstbestanden andere regeleinden. Dat is geen wijziging.
+        m = Path(tmp) / 'crlf'; shutil.copytree(basis, m)
+        for f in m.rglob('*'):
+            if f.suffix in ('.svg', '.json', '.md', '.csv'): f.write_bytes(f.read_bytes().replace(b'\r\n', b'\n').replace(b'\n', b'\r\n'))
+        ok = not [u for u in controle.controleer(kern.Stamboom(m)) if u[0] == 'FOUT']; print(f'{"goed" if ok else "MIS "}  andere regeleinden geven geen fout'); mis += not ok
         # Elke controle die bestaat, heeft hier een proef.
         import re
         bron = ''.join((PAKKET / 'sjabloon/gereedschap' / f).read_text(encoding='utf-8') for f in ('controle.py', 'extra.py'))
@@ -165,7 +171,7 @@ def main():
         for naam, ok in (('notities komen niet in de app', 'GEHEIM-WOORD' not in alles and 'zoeklijst gezien' not in alles),
                          ('een akte met iemand die leeft blijft weg, ook het plaatje', '"a0005":{' not in alles and not (basis / 'site/scans/a0005.svg').exists())):
             print(f'{"goed" if ok else "MIS "}  {naam}'); mis += not ok
-    print(f'\n{len(PROEVEN) + 6} proeven, {mis} mislukt.'); return 1 if mis else 0
+    print(f'\n{len(PROEVEN) + 7} proeven, {mis} mislukt.'); return 1 if mis else 0
 
 
 if __name__ == '__main__': sys.exit(main())

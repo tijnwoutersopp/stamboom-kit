@@ -109,6 +109,7 @@ def controleer(s, fout, let, wie):
         for q in pl:
             if not all(isinstance(q.get(k), (int, float)) for k in ('regel', 'scan', 'x', 'y', 'b', 'h')) or not (1 <= q['scan'] <= len(a.get('scans') or [])) \
                     or not (0 <= q['x'] < q['x'] + q['b'] <= 100.5 and 0 <= q['y'] < q['y'] + q['h'] <= 100.5): fout('plek-fout', plek, f'regel {q.get("regel")}: deze plek valt buiten de scan')
+        if pl and a.get('plekken_gezien') and a['plekken_gezien'].get('stempel') != beeld.stempel_gezien(a): let('plek-gezien-verlopen', plek, f'de klikplekken zijn veranderd nadat iemand ze bekeek. Kijk opnieuw: python doen.py plek {aid}')
         if pl and a.get('plekken_stempel') != beeld.stempel_plek(s.map, a): fout('plek-verlopen', plek, f'tekst of scan is veranderd sinds de plekken gezet zijn. Kijk ze na: python doen.py plek {aid}')
         if a.get('nagekeken') and a['nagekeken'].get('stempel') != beeld.stempel(a): fout('nagekeken-verlopen', plek, f'veranderd nadat iemand hem nakeek. Laat de verandering naast de scan leggen: python doen.py nagekeken {aid} <wie>')
         for k in a.get('vergissingen') or []:

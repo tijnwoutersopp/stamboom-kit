@@ -96,8 +96,10 @@ function waaier() {
       'aria-label': p.naam, onclick: () => location.hash = open(i), onkeydown: e => e.key === 'Enter' && (location.hash = open(i)) }, s('title', {}, `${p.naam} ${jaren(p)}`)));
     const r = (r1 + r2) / 2, [x, y] = punt(r, m), dwars = r * stap < 86, graad = m * 180 / Math.PI;
     const draai = dwars ? graad + (m > 0 ? -90 : 90) : graad + (Math.abs(graad) > 90 ? 180 : 0), ruim = dwars ? r2 - r1 - 10 : r * stap - 10, hoog = dwars ? r * stap : 60;
-    const w = p.naam.split(' '), delen = hoog < 9 ? [] : hoog < 25 ? [w[0]] : [w[0], w.length < 2 ? '' : w.slice(1).filter((q, k) => /^[a-z]/.test(q) || k === w.length - 2).join(' ')];
-    const maat = Math.min(15, hoog / 1.5, ...delen.filter(Boolean).map(q => ruim / q.length / .54));
+    const w = p.naam.split(' '), achter = w.slice(1).filter((q, k) => /^[a-z]/.test(q) || k === w.length - 2).join(' ');
+    // Past de naam niet in twee regels, dan op een regel; past dat ook niet, dan alleen de voornaam.
+    const past = d => Math.min(15, hoog / (d.length > 1 ? 2.6 : 1.5), ...d.map(q => ruim / q.length / .54));
+    const twee = achter ? [w[0], achter] : [w[0]], een = [twee.join(' ')], delen = hoog < 9 ? [] : past(twee) >= 9 ? twee : past(een) >= 7 ? een : [w[0]], maat = past(delen);
     delen.forEach((t, k) => svg.append(s('text', { transform: `translate(${x} ${y}) rotate(${draai})`, y: (k - (delen.length - 1) / 2) * maat * 1.2, 'font-size': maat.toFixed(1), opacity: aan ? null : .35 }, t)));
   }
   const smal = innerWidth < 760, H = hoogst + laag, k = Math.min((innerWidth - 40) / (2 * breed), (innerHeight - (smal ? 270 : 230)) / H);

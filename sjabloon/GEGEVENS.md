@@ -33,7 +33,7 @@ Datum: `1886-03-14`, `1886-03`, `1886`, `rond 1886`, `voor 1886`, `na 1886`, of 
 | `verborgen`, `levenden_nagekeken` | bij akten jonger dan 100 jaar, en bij foto's en familiepapieren met een scan, verplicht een van de twee |
 | `ontbreekt` | wat er niet is, met de reden: `{"scan": "archief toont alleen de lijst"}`. Kan voor scan, tekst, plek, datum en plaats |
 | `vergissingen` | als de akte zelf fout is: `[{"staat": "1886", "klopt": "1887", "reden": "..."}]`. De tekst blijft zoals hij er staat |
-| `plekken`, `plekken_stempel` | waar elke regel van de tekst op de scan staat. Maakt `python doen.py plek`; niet met de hand |
+| `plekken`, `plekken_stempel`, `plekken_gezien` | waar elke regel van de tekst op de scan staat, en wie daar met eigen ogen naar keek. Maakt `python doen.py plek`; niet met de hand |
 
 Een naam in `rollen`: `naam` (zoals het er staat), `persoon` (`p0009` of `null`), en als het er staat `leeftijd`, `beroep`, `woonplaats`, `tekent`, `verband`. In een lijst of notarisakte: `kind_van: ["p0011"]`.
 

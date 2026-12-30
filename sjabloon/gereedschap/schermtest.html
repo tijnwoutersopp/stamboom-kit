@@ -1,14 +1,15 @@
 <!doctype html><meta charset="utf-8"><title>schermtest</title><body style="margin:0"><script>
 /* Klikt de hele app door, breed en smal, en stuurt de uitslag naar schermtest.py. */
-const fouten = []; let n = 0;
-const goed = (ok, t) => { n++; if (!ok && fouten.length < 60) fouten.push(t); };
-let klok = performance.now(); const tijden = {}; const deel = k => { tijden[k] = (tijden[k] || 0) + Math.round(performance.now() - klok); klok = performance.now(); };
+const fouten = [], delen = {}; let n = 0, mis = 0, open = 0, breed = 0;
+const goed = (ok, t) => { n++; if (!ok) { mis++; open++; if (fouten.length < 60) fouten.push(t); } };
+let klok = performance.now(); const tijden = {}; const deel = k => { delen[breed + ' ' + k] = open; open = 0; tijden[k] = (tijden[k] || 0) + Math.round(performance.now() - klok); klok = performance.now(); };
 const wacht = ms => new Promise(r => setTimeout(r, ms));
 async function breedte(w, hoog) {
+  breed = w; klok = performance.now();
   const f = document.createElement('iframe'); f.style.cssText = `width:${w}px;height:${hoog}px;border:0`; document.body.replaceChildren(f);
   await new Promise(r => { f.onload = r; f.src = 'index.html'; });
-  const W = f.contentWindow, D = f.contentDocument; if (!W.G) { goed(false, 'gegevens.js laadt niet'); return; }
-  const ce = W.console.error; W.console.error = (...a) => { goed(false, w + ': melding in de console ' + a.join(' ')); ce(...a); }; W.addEventListener('unhandledrejection', e => goed(false, w + ': programmafout ' + e.reason)); W.addEventListener('error', e => goed(false, w + ': programmafout ' + e.message));
+  const W = f.contentWindow, D = f.contentDocument; if (!W.G) { goed(false, 'gegevens.js laadt niet ' + W.FOUT.join(' ')); return; }
+  W.meld = t => goed(false, w + ': ' + t); W.FOUT.forEach(W.meld);
   const G = W.G, dood = Object.keys(G.personen);
   async function kijk(hash, beeld) {
     W.location.hash = hash; for (let i = 0; i < 40 && W.decodeURIComponent(W.location.hash) !== hash; i++) await wacht(2);
@@ -30,6 +31,10 @@ async function breedte(w, hoog) {
   }
   for (const v of ['#waaier', '#tijdlijn', '#kaart', '#akten', '#verhaal']) await kijk(v, true);
   await kijk('#waaier'); goed(D.querySelectorAll('.waaier path').length === Object.keys(G.plekken).length - 1, w + ': de waaier mist mensen');
+  // namen in de waaier mogen elkaar niet raken: vier hoekpunten per tekst, en zoeken naar een lijn ertussen
+  const vakken = [...D.querySelectorAll('.waaier text')].filter(x => x.textContent).map(x => { const b = x.getBBox(), m = x.getCTM(), h = b.height * .3 / 2, p = [[b.x + 1, b.y + h], [b.x + b.width - 1, b.y + h], [b.x + b.width - 1, b.y + b.height - h], [b.x + 1, b.y + b.height - h]].map(([x, y]) => [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f]); return { t: x.textContent, p, r: Math.hypot(p[0][0] - p[2][0], p[0][1] - p[2][1]) / 2, c: [(p[0][0] + p[2][0]) / 2, (p[0][1] + p[2][1]) / 2] }; });
+  const los = (a, b) => [a, b].some(v => [0, 1].some(k => { const as = [v.p[k + 1][0] - v.p[k][0], v.p[k + 1][1] - v.p[k][1]], op = q => q.p.map(([x, y]) => x * as[0] + y * as[1]), i = op(a), j = op(b); return Math.max(...i) <= Math.min(...j) || Math.max(...j) <= Math.min(...i); }));
+  vakken.forEach((a, i) => { for (const b of vakken.slice(i + 1)) if (Math.hypot(a.c[0] - b.c[0], a.c[1] - b.c[1]) < a.r + b.r) goed(los(a, b), w + ': namen lopen door elkaar in de waaier: ' + a.t + ' en ' + b.t); });
   deel('schermen');
   for (const i of dood) {
     await kijk('#boom/' + i + '!' + i, true); const p = G.personen[i], pan = D.querySelector('#paneel');
@@ -78,7 +83,8 @@ async function breedte(w, hoog) {
   const pk = Object.values(G.akten).map(a => a.plaats).find(Boolean); if (pk) goed(zoek(G.plaatsen[pk].naam).includes('Plaatsen'), 'zoeken vindt de plaats niet');
   deel('zoeken');
   if (w < 500) for (const b of D.querySelectorAll('nav a, #balk button')) if (b.offsetParent) goed(b.offsetHeight >= 30, 'te kleine knop op een telefoon: ' + b.textContent);
+  deel('telefoon');
 }
-(async () => { try { await breedte(1280, 800); await breedte(375, 740); } catch (e) { fouten.push('test gestopt: ' + e.message); }
-  await fetch('/uitslag', { method: 'POST', body: JSON.stringify({ n, fouten, tijden }) }); })();
+(async () => { try { await breedte(1280, 800); await breedte(375, 740); } catch (e) { goed(false, 'test gestopt: ' + e.message); }
+  await fetch('/uitslag', { method: 'POST', body: JSON.stringify({ n, mis, fouten, delen, tijden }) }); })();
 </script>

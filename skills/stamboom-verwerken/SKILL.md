@@ -9,7 +9,7 @@ Een sessie tegelijk schrijft in `gegevens/`. Lees eerst `GEGEVENS.md` en `AFSPRA
 
 1. Neem alleen vondsten die zijn nagekeken. Bundel ze.
 2. Werk bij: de akte, de persoon, de stap naar de ouder met label, `plaatsen.json`. Een reden komt in `onderzoek/notities/`.
-3. Wijs de regels aan op de scan: `python doen.py plek <akte>`. In de app springt de scan dan naar de regel.
+3. Wijs de regels aan op de scan: `python doen.py plek <akte>`. Bekijk daarna het hulpblad: staan in elk vak de woorden die eronder staan? Dan `python doen.py plek <akte> gezien <wie>`.
 4. `python doen.py controle`. Los elke fout op in de gegevens. Maak een controle nooit soepeler om erlangs te komen; klopt de controle zelf niet, leg dat dan voor.
 5. `python doen.py test`. Dat maakt de app en klikt hem helemaal door.
 6. Veranderde er iets aan het scherm? Kijk zelf, breed en smal.

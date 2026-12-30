@@ -25,6 +25,7 @@ Woorden als `rol-leeg` zijn namen van controles in `python doen.py controle`. St
 - Samenwerken met Claude: L43 tot en met L53
 - Computer en veiligheid: L54 tot en met L64
 - Wat goed werkte en moet blijven: L65 tot en met L70
+- Later geleerd: L71 en L72
 
 ## Onderzoek
 
@@ -527,6 +528,22 @@ Woorden als `rol-leeg` zijn namen van controles in `python doen.py controle`. St
 - **Wat het kostte:** niet gemeten.
 - **Hoe opgelost:** Vanaf het begin per lijn een reden bijhouden. Achteraf is dat veel werk.
 - **Wat het nu voorkomt:** `open-plek`, `onderzoek/open.csv`, `zoeklog`.
+
+## Later geleerd
+
+### L71. Klikplekken bestonden wel, maar lagen op de verkeerde regel
+
+- **Wat gebeurde er:** Een klik op een regel zoomde in op de scan, maar soms op een andere regel. De test keek alleen of er ingezoomd werd.
+- **Wat het kostte:** niet gemeten.
+- **Hoe opgelost:** Kijken op platen: de scan met de vakken erop en de woorden erbij. Een programma kan niet zien of de goede woorden in het vak staan.
+- **Wat het nu voorkomt:** `python doen.py plek <akte>` maakt zo'n plaat. Na het kijken: `plek <akte> gezien <wie>`. `eindcontrole` telt hoeveel akten zo bekeken zijn, en `plek-gezien-verlopen` meldt het als er daarna iets verschoof.
+
+### L72. De test zei "goed", maar in een deellijst stond een fout
+
+- **Wat gebeurde er:** Een testprogramma met meer onderdelen meldde aan het eind dat alles goed was, terwijl een van de deellijsten nog een fout had.
+- **Wat het kostte:** niet gemeten.
+- **Hoe opgelost:** Elk deel telt mee in de einduitslag. Een deel dat niet gedraaid heeft, telt als mislukt.
+- **Wat het nu voorkomt:** `python doen.py test` noemt elk mislukt of ontbrekend deel en mislukt dan zelf ook. `proef_scherm.py` in het pakket maakt in elk deel een fout en kijkt of de hele test faalt.
 
 ## Een nieuwe les toevoegen
 

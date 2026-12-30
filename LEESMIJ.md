@@ -39,7 +39,7 @@ Eerst oefenen? Zeg: "Zet de voorbeeldfamilie klaar." Die is verzonnen.
 | Controles | `sjabloon/gereedschap/` | houden fouten tegen: onmogelijke data, ouders zonder bewijs, vergeten getuigen, levende mensen |
 | Handboeken | `sjabloon/handboek/` | oud schrift, soorten akten, namen, talen, gesprekken met familie, foto's, gevoelige dingen, het verhaal, werken met helpers |
 | Archieven | `sjabloon/archieven/` | waar wat ligt, hoe je er zoekt, waar je op vastloopt, en wat er mag |
-| Lessen | `sjabloon/LESSEN.md` | zeventig dingen die bij ons misgingen of juist werkten, en wat ze nu voorkomt |
+| Lessen | `sjabloon/LESSEN.md` | 72 dingen die bij ons misgingen of juist werkten, en wat ze nu voorkomt |
 | Voorbeeld | `voorbeeld/` | een verzonnen familie om mee te oefenen |
 
 Je hoeft dit niet te lezen; Claude pakt wat nodig is. Handige zinnen: "Hoe ver zijn we?", "Wat staat er nog open?", "Kijk deze akte na", "Laat de app zien".
@@ -64,6 +64,6 @@ Je hoeft dit niet te lezen; Claude pakt wat nodig is. Handige zinnen: "Hoe ver z
 
 ## Voor wie het pakket onderhoudt
 
-`python gereedschap/proef_controles.py` maakt de voorbeeldfamilie op tientallen manieren stuk en kijkt of elke fout gevonden wordt. `python gereedschap/proef_groot.py` probeert de app met ruim duizend verzonnen mensen. `python gereedschap/privacy.py` zoekt of er per ongeluk echte gegevens in het pakket zitten. Draai ze alle drie voor elke nieuwe versie.
+`python gereedschap/proef_controles.py` maakt de voorbeeldfamilie op tientallen manieren stuk en kijkt of elke fout gevonden wordt. `python gereedschap/proef_scherm.py` maakt de app zelf stuk, in elk deel van de schermtest. `python gereedschap/proef_groot.py` probeert de app met ruim duizend verzonnen mensen. `python gereedschap/privacy.py` zoekt of er per ongeluk echte gegevens in het pakket zitten. Draai ze alle vier voor elke nieuwe versie.
 
 Dank aan Wouter van Haaften, van wie ideeën en het zoekhandboek komen: https://github.com/woutervhaaften/family-genealogy-archive-kit. De landsgrenzen op de kaart komen van Natural Earth (publiek domein).

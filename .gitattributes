@@ -1,0 +1,3 @@
+# Regeleinden overal gelijk, ook op Windows
+* text=auto eol=lf
+*.png binary

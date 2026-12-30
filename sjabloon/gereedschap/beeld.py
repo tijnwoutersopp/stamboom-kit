@@ -12,8 +12,15 @@ def stempel(a):
 
 
 def stempel_plek(map_, a):
-    bestand = lambda f: hashlib.sha256((Path(map_) / 'scans' / f).read_bytes()).hexdigest() if (Path(map_) / 'scans' / f).is_file() else ''
+    def bestand(f):
+        p = Path(map_) / 'scans' / f
+        if not p.is_file(): return ''
+        b = p.read_bytes()                       # een svg is tekst: git mag de regeleinden veranderen zonder dat de scan verandert
+        return hashlib.sha256(b.replace(b'\r\n', b'\n') if p.suffix.lower() == '.svg' else b).hexdigest()
     return _hash([a.get('tekst'), [bestand(f.get('bestand', '')) for f in a.get('scans') or []]])
+
+
+def stempel_gezien(a): return _hash([a.get('plekken'), a.get('plekken_stempel')])
 
 
 def regels(a):
@@ -49,8 +56,8 @@ def pagina(map_, aid, a):
     """Een hulpblad om de regels aan te wijzen: klik op het midden van elke regel, van boven naar beneden."""
     r = regels(a); pl = a.get('plekken') or []
     beelden = ''.join(f'<div class="s" data-scan="{n}"><img src="../../scans/{html.escape(f["bestand"])}">' + ''.join(f'<i style="top:{y}%"><b>{y}</b></i>' for y in range(0, 100, 5)) +
-        ''.join(f'<u style="left:{q["x"]}%;top:{q["y"]}%;width:{q["b"]}%;height:{q["h"]}%">{q["regel"]}</u>' for q in pl if q['scan'] == n) + '</div>' for n, f in enumerate(a.get('scans') or [], 1))
-    t = f'''<!doctype html><meta charset="utf-8"><title>{aid}</title><style>body{{font:15px sans-serif;margin:0;display:grid;grid-template-columns:3fr 2fr}}.s{{position:relative}}.s img{{width:100%;display:block}}.s i{{position:absolute;left:0;right:0;border-top:1px dashed #c006;pointer-events:none}}.s b{{font:11px sans-serif;background:#fffc}}.s u{{position:absolute;border:2px solid #06c;color:#06c;font-size:11px;pointer-events:none}}ol{{padding:16px 40px;position:sticky;top:0}}li.nu{{background:#fe9}}textarea{{width:100%;height:90px}}</style>
+        ''.join(f'<u style="left:{q["x"]}%;top:{q["y"]}%;width:{q["b"]}%;height:{q["h"]}%">{q["regel"]}<em>{html.escape(dict(r).get(q["regel"], ""))}</em></u>' for q in pl if q['scan'] == n) + '</div>' for n, f in enumerate(a.get('scans') or [], 1))
+    t = f'''<!doctype html><meta charset="utf-8"><title>{aid}</title><style>body{{font:15px sans-serif;margin:0;display:grid;grid-template-columns:3fr 2fr}}.s{{position:relative}}.s img{{width:100%;display:block}}.s i{{position:absolute;left:0;right:0;border-top:1px dashed #c006;pointer-events:none}}.s b{{font:11px sans-serif;background:#fffc}}.s em{{position:absolute;left:14px;top:100%;margin-top:-5px;background:#06c;color:#fff;font:11px sans-serif;padding:0 4px;white-space:nowrap;z-index:1}}.s:hover em{{opacity:.25}}.s u{{position:absolute;border:2px solid #06c;color:#06c;font-size:11px;pointer-events:none}}ol{{padding:16px 40px;position:sticky;top:0}}li.nu{{background:#fe9}}textarea{{width:100%;height:90px}}</style>
 <div>{beelden}</div><ol>{''.join(f'<li value="{n}">{html.escape(x)}</li>' for n, x in r)}<p>Klik op het midden van de gele regel. Klaar? Voer dit uit:</p><textarea readonly></textarea></ol>
 <script>const L=[...document.querySelectorAll('li')],k=[];const w=()=>{{L.forEach((l,i)=>l.className=i===k.length?'nu':'');document.querySelector('textarea').value='python doen.py plek {aid} '+k.map((q,i)=>L[i].value+':'+q).join(' ')}};w();
 document.querySelectorAll('.s').forEach(s=>s.onclick=e=>{{if(k.length>=L.length)return;const r=s.getBoundingClientRect();k.push(s.dataset.scan+'@'+((e.clientY-r.top)/r.height*100).toFixed(1));w()}})</script>'''

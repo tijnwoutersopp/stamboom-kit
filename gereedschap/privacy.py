@@ -11,6 +11,18 @@ ALGEMEEN = {
     'postcode': r'(?<![\w#])[1-9]\d{3} ?[A-Z]{2}(?!\w)', 'sleutel of wachtwoord': r'(?i)(?:api[_-]?key|secret|password|wachtwoord)\s*[:=]\s*["\']?\w{8,}',
 }
 
+SCHERMBEELD = 'voorbeeld/schermbeeld.png'      # het enige plaatje dat mag: de verzonnen familie, voor de README
+
+
+def schoon_png(p):
+    """Een png zonder verborgen tekst, plaats of andere gegevens."""
+    b = p.read_bytes(); n = 8
+    if b[:8] != b'\x89PNG\r\n\x1a\n': return False
+    while n < len(b):
+        lang, soort = int.from_bytes(b[n:n + 4], 'big'), b[n + 4:n + 8]; n += lang + 12
+        if soort in (b'tEXt', b'zTXt', b'iTXt', b'eXIf', b'tIME'): return False
+    return True
+
 
 def main(a):
     woorden = []
@@ -24,7 +36,9 @@ def main(a):
         if not p.is_file() or {'.git', '__pycache__'} & set(p.parts): continue
         rel = p.relative_to(PAKKET).as_posix(); n += 1; regels = [('naam', rel)]
         try: regels += list(enumerate(p.read_text(encoding='utf-8').splitlines(), 1))
-        except UnicodeDecodeError: print(f'FOUT  {rel}: geen tekst; plaatjes en scans horen niet in het pakket'); mis += 1
+        except UnicodeDecodeError:
+            if rel == SCHERMBEELD and schoon_png(p): continue
+            print(f'FOUT  {rel}: geen tekst; plaatjes en scans horen niet in het pakket'); mis += 1
         for nr, r in regels:
             for soort, pat in zoek:
                 for m in pat.finditer(r): print(f'FOUT  {rel}:{nr}  {soort}: {m[0][:60]}'); mis += 1

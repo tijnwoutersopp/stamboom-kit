@@ -14,10 +14,14 @@ def _vandaag(): return datetime.date.today().isoformat()
 def plek(map_, aid='', *a):
     """plek a0001                  maakt een hulpblad met meetlat
 plek a0001 gelijk 20 80    regels gelijk verdeeld; 20 en 80 zijn het midden van de eerste en laatste regel, in procenten
-plek a0001 1:1@20.5 2:1@24 regel:scan@midden, zoals het hulpblad het geeft. Achteraan mag x=8 b=84 (links en breedte)"""
+plek a0001 1:1@20.5 2:1@24 regel:scan@midden, zoals het hulpblad het geeft. Achteraan mag x=8 b=84 (links en breedte)
+plek a0001 gezien <wie>    op het hulpblad bekeken: elk blauw vak ligt om de regel met dezelfde woorden"""
     if not aid: print(plek.__doc__); return 2
     pad, d = _akte(map_, aid); r = beeld.regels(d)
     if not r or not d.get('scans'): print('Deze akte heeft nog geen tekst of scan.'); return 1
+    if a and a[0] == 'gezien':
+        if len(a) < 2 or not d.get('plekken'): print('Zeg wie gekeken heeft, en zet eerst de plekken.'); return 1
+        d['plekken_gezien'] = {'door': ' '.join(a[1:]), 'op': _vandaag(), 'stempel': beeld.stempel_gezien(d)}; _schrijf(pad, d); print('Vastgelegd.'); return 0
     if a:
         opt = dict(q.split('=') for q in a if '=' in q); a = [q for q in a if '=' not in q]; x, b = float(opt.get('x', 5)), float(opt.get('b', 90))
         if a[0] == 'gelijk':
@@ -31,7 +35,7 @@ plek a0001 1:1@20.5 2:1@24 regel:scan@midden, zoals het hulpblad het geeft. Acht
             buur = [abs(y - z) for z in per[sc] if z != y]; h = min(12, min(buur, default=6))
             y0 = max(0, y - h / 2); uit.append({'regel': n, 'scan': sc, 'x': x, 'y': round(y0, 2), 'b': b, 'h': round(min(h, 100 - y0), 2)})
         d['plekken'] = uit; d['plekken_stempel'] = beeld.stempel_plek(map_, d); _schrijf(pad, d)
-        print(f'{len(uit)} van {len(r)} regels hebben een plek. Kijk op het hulpblad of elk blauw vak om de goede regel staat.')
+        print(f'{len(uit)} van {len(r)} regels hebben een plek. Kijk op het hulpblad of onder elk blauw vak dezelfde woorden staan als erin. Klopt alles: python doen.py plek {aid} gezien <wie>')
     print(beeld.pagina(map_, aid, d)); return 0
 
 

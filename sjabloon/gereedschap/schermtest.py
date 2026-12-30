@@ -3,6 +3,12 @@ import http.server, threading, subprocess, shutil, tempfile, json, os, time
 from pathlib import Path
 
 
+DELEN = [f'{w} {k}' for w in (1280, 375) for k in ('schermen', 'personen', 'akten en verhaal', 'knoppen en plaatsen', 'zoeken', 'telefoon')]
+
+LUISTER = '''<!doctype html><script>window.FOUT = []; window.meld = t => FOUT.push(t);
+console.error = (...a) => meld('melding in de console ' + a.join(' ')); addEventListener('error', e => meld('programmafout ' + (e.message || 'bestand laadt niet: ' + (e.target.src || e.target.href))), true); addEventListener('unhandledrejection', e => meld('programmafout ' + e.reason));</script>'''
+
+
 def browser():
     for n in ('google-chrome', 'chromium', 'chromium-browser', 'chrome', 'msedge'):
         if shutil.which(n): return shutil.which(n)
@@ -19,6 +25,10 @@ def test(map_, seconden=300):
     class H(http.server.SimpleHTTPRequestHandler):
         def __init__(self, *a): super().__init__(*a, directory=str(Path(map_) / 'site'))
         def translate_path(self, p): return str(Path(__file__).with_suffix('.html')) if p == '/schermtest.html' else super().translate_path(p)
+        def do_GET(self):                        # luister al voor de app begint, anders missen we fouten bij het laden
+            if self.path.split('?')[0] != '/index.html': return super().do_GET()
+            b = (LUISTER + (Path(map_) / 'site/index.html').read_text(encoding='utf-8')).encode()
+            self.send_response(200); self.send_header('Content-Type', 'text/html; charset=utf-8'); self.send_header('Content-Length', str(len(b))); self.end_headers(); self.wfile.write(b)
         def log_message(self, *a): pass
         def do_POST(self):
             uitslag.update(json.loads(self.rfile.read(int(self.headers['Content-Length'])))); self.send_response(204); self.end_headers(); klaar.set()
@@ -40,6 +50,9 @@ def test(map_, seconden=300):
     if os.path.exists(profiel): print(f'LET OP: het testprofiel {profiel} kon niet weg.')
     if not klaar.is_set(): print(f'De schermtest gaf na {seconden} seconden geen antwoord. Dat telt als mislukt.'); return 1
     for f in uitslag['fouten']: print('FOUT ', f)
-    print(f'Schermtest: {uitslag["n"]} controles, {len(uitslag["fouten"])} fouten (breed en smal).')
+    if uitslag['mis'] > len(uitslag['fouten']): print(f'en nog {uitslag["mis"] - len(uitslag["fouten"])} fouten')
+    for k in DELEN:                              # een deel met een fout, of een deel dat niet gedraaid heeft, laat alles mislukken
+        if uitslag['delen'].get(k) != 0: print(f'MISLUKT  deel "{k}": ' + (f'{uitslag["delen"][k]} fouten' if k in uitslag['delen'] else 'niet gedraaid'))
+    print(f'Schermtest: {uitslag["n"]} controles, {uitslag["mis"]} fouten (breed en smal).')
     if sum(uitslag['tijden'].values()) > 20000: print('Tijd per deel: ' + ', '.join(f'{k} {v / 1000:.0f} s' for k, v in uitslag['tijden'].items()))
-    return 1 if uitslag['fouten'] or not uitslag['n'] else 0
+    return 0 if uitslag['n'] and not uitslag['mis'] and all(uitslag['delen'].get(k) == 0 for k in DELEN) else 1

@@ -24,6 +24,8 @@ def eindcontrole(map_):
     regel('Akten', 'met scan, of een reden', sum(bool(a.get('scans')) or mist(a, 'scan') for a in akt), len(akt))
     regel('Akten', 'met letterlijke tekst, of een reden', sum(bool(a.get('tekst')) or mist(a, 'tekst') for a in akt), len(akt))
     regel('Akten', 'met klikplekken, of een reden', sum(not (a.get('scans') and a.get('tekst')) or bool(a.get('plekken')) or mist(a, 'plek') for a in akt), len(akt), 'python doen.py plek')
+    mp = [a for a in akt if a.get('plekken')]
+    regel('Akten', 'klikplekken met eigen ogen bekeken op de plaat', sum((a.get('plekken_gezien') or {}).get('stempel') == beeld.stempel_gezien(a) for a in mp), len(mp), 'python doen.py plek <akte>, kijken, dan: plek <akte> gezien <wie>')
     regel('Akten', 'met datum en plaats, of een reden', sum(all(a.get(k) or mist(a, k) for k in ('datum', 'plaats')) for a in akt), len(akt))
     regel('Familie', 'mensen van wie we weten of ze leven', sum(p.get('leeft') in ('ja', 'nee') for p in P.values()), len(P), 'vraag het de eigenaar')
     regel('Familie', 'vragen beantwoord', sum(bool(r.get('antwoord')) for r in s.vragen), len(s.vragen), 'python doen.py vraag')

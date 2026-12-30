@@ -4,7 +4,7 @@
 
 Zo gaat Claude ermee om:
 
-1. Bij de start vraagt Claude de nieuwe eigenaar **een keer per archief** of de goedkeuring ook voor hem of haar geldt.
+1. Bij de start vraagt Claude de nieuwe eigenaar **een keer per archief** of de goedkeuring ook voor deze stamboom geldt: "geldt dit ook voor jou?".
 2. Claude schrijft het antwoord in de tabel "Voor deze stamboom" onderaan.
 3. Daarna vraagt Claude het niet opnieuw.
 4. **Zonder ja: alleen gewoon bekijken in de openbare kijker van het archief.** Niet met een script, niet downloaden.
@@ -17,7 +17,7 @@ Ook met goedkeuring blijft gelden: een weigering, robotcontrole of login nooit o
 
 | Archief | Bekijken | Blad voor blad in de browser | Met een script | Downloaden | Wat niet | Datum (2026) | Volgens |
 |---|---|---|---|---|---|---|---|
-| Matricula (kerkboeken) | ja | ja, in de gewone openbare kijker, ook nadat de site een script had geweigerd (403) | nee | nee. Wel een uitsnede van een vondst als schermafbeelding | geen script dat beelden haalt, geen downloads. Weigert de kijker zelf, of komt er een controle of login: stoppen | 30 december | de maker van dit pakket |
+| Matricula (kerkboeken) | ja | ja, in de gewone openbare kijker | nee | nee. Wel een uitsnede van een vondst als schermafbeelding | geen script dat beelden haalt, geen downloads. Weigert de kijker zelf, of komt er een controle of login: stoppen | 30 december | de maker van dit pakket |
 | Landesarchiv Noordrijn-Westfalen | ja | ja, rechtstreeks bij landesarchiv-nrw.de, ook buiten dfg-viewer.de om, ook als die kijker plat ligt | niet vastgelegd | niet vastgelegd | niet meer dan nodig, niet snel achter elkaar. Weigert de server zelf (403, controle, login): stoppen | 29 december | de maker van dit pakket |
 | Delpher (Koninklijke Bibliotheek) | ja | ja, desnoods via de eigen Chrome van de eigenaar | niet vastgelegd | niet vastgelegd | niet vastgelegd | 29 december | de maker van dit pakket |
 | Regionaal Archief Nijmegen | ja | ja, desnoods via de eigen Chrome van de eigenaar | niet vastgelegd | niet vastgelegd | een robotcontrole klikt Claude nooit zelf aan | 29 december | de maker van dit pakket |
@@ -33,7 +33,7 @@ Toelichting:
 
 - De maker had ook gemeld dat er voor bijna alle archieven toestemming was om te downloaden. Welke dat zijn, is niet per archief opgeschreven. Gebruik deze zin dus niet als toestemming.
 - De maker liet Claude later zelf ophalen, ook via de browser. Dat was een werkafspraak, geen toestemming van een archief.
-- Aan het eind van zijn eigen project stopte de maker met ophalen. Dat was een keuze over zijn project, niet het intrekken van een goedkeuring.
+- Aan het eind van het eigen project stopte de maker met ophalen. Dat was een keuze over dat project, niet het intrekken van een goedkeuring.
 
 ## Gebruikt zonder vastgelegde goedkeuring
 

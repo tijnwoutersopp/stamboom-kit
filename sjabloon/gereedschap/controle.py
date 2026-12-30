@@ -7,7 +7,7 @@ import verhaal as V, werktaal, extra
 VAK_PERSOON = {'id', 'naam', 'geslacht', 'leeft', 'geboren', 'overleden', 'ouders', 'beroepen', 'leven', 'ook_geschreven', 'portret'}
 VAK_AKTE = {'id', 'soort', 'datum', 'gebeurtenis', 'plaats', 'vindplaats', 'scans', 'gezien', 'rollen', 'kantlijn', 'tekst', 'kort',
             'uitleg', 'gelezen', 'nagekeken', 'verborgen', 'levenden_nagekeken',
-            'ontbreekt', 'plekken', 'plekken_stempel', 'vergissingen'}
+            'ontbreekt', 'plekken', 'plekken_stempel', 'plekken_gezien', 'vergissingen'}
 VAK_NAAM = {'naam', 'persoon', 'leeftijd', 'beroep', 'woonplaats', 'tekent', 'verband', 'kind_van'}
 UITKOMST = {'gevonden', 'niet gevonden', 'deels', 'uitgesteld', 'geweigerd', 'storing'}
 HOE = {'heel', 'deels', 'leeg', 'onleesbaar', 'overgeslagen'}
